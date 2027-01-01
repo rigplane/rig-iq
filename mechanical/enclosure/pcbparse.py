@@ -68,7 +68,8 @@ def _shape_points(node):
 
 
 def load(path):
-    root = parse_sexp(open(path, encoding='utf-8').read())
+    with open(path, encoding='utf-8') as source:
+        root = parse_sexp(source.read())
     board = {'outline': None, 'footprints': []}
     for rect in children(root, 'gr_rect'):
         if _layer(rect) == 'Edge.Cuts':
