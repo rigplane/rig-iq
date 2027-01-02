@@ -17,7 +17,7 @@ NS = uuid.UUID('76cb7786-7353-4440-973a-04ce4918da98')
 
 def title(text):
     return ['title_block', ['title', G.q('rig-iq Switch HF / ' + text)],
-            ['date', G.q('2027-01-02')], ['rev', G.q('RC1 study')], ['company', G.q('rig-iq')]]
+            ['date', G.q('2027-01-02')], ['rev', G.q('RC1-B study')], ['company', G.q('rig-iq')]]
 
 
 def libraries():
@@ -66,9 +66,10 @@ def libraries():
                          G.pin('passive', 12.7, y, 180, name, num)
                          for num, y, name in zip('8765', [7.62, 2.54, -2.54, -7.62], ['Coil-', 'NC2', 'C2', 'NO2'])
                      ])
+    extra = D.inhibit.symbols(G) | D.detector.symbols(G)
     (HERE/'rc1.kicad_sym').write_text(G.dump(['kicad_symbol_lib', ['version','20241209'],
-        ['generator', G.q('rc1')], supervisor, relay])+'\n')
-    G._libs['rc1'] = {'TLV803EA': supervisor, 'G6K': relay}
+        ['generator', G.q('rc1')], supervisor, relay, *extra.values()])+'\n')
+    G._libs['rc1'] = {'TLV803EA': supervisor, 'G6K': relay, **extra}
     for key, fn, suffix in [('sym','symbols','kicad_sym'), ('fp','footprints','pretty')]:
         table = (DONOR/(key+'-lib-table')).read_text().replace('${KIPRJMOD}/','${KIPRJMOD}/../rig-iq-rev07/')
         (HERE/(key+'-lib-table')).write_text(table.rstrip()[:-1] +

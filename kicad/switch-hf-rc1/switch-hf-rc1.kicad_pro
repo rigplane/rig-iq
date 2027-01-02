@@ -144,6 +144,10 @@
       },
       {
         "netclass": "RF",
+        "pattern": "/preamp/IN_MATCH"
+      },
+      {
+        "netclass": "RF",
         "pattern": "/selector/ISO50_1"
       },
       {
@@ -157,6 +161,10 @@
       {
         "netclass": "RF",
         "pattern": "/preamp/LNA_OUT"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/preamp/OUT_MATCH"
       },
       {
         "netclass": "RF",
@@ -216,6 +224,10 @@
       },
       {
         "netclass": "PWR",
+        "pattern": "3V3_SAFE"
+      },
+      {
+        "netclass": "PWR",
         "pattern": "/preamp/GAIN_RETURN"
       },
       {
@@ -232,11 +244,19 @@
       },
       {
         "netclass": "PWR",
+        "pattern": "/supply/SAFE_CHG"
+      },
+      {
+        "netclass": "PWR",
         "pattern": "/supply/VBUS"
       },
       {
         "netclass": "PWR",
         "pattern": "/supply/VBUS_F"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "/supply/VIN_SAFE"
       }
     ],
     "net_colors": null

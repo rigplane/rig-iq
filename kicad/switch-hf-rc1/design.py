@@ -12,7 +12,7 @@ PARTS = {p.ref: p for s in donor.SHEETS for _, group in s.groups for p in group}
 VARIANTS = {'HF': ('HF', 'switch', 'Full receive path')}
 BASE_VARIANT = 'HF'
 ROOT_NOTES = [
-    'rig-iq  /  Switch HF RC1     •     Engineering prototype     •     Do not fabricate',
+    'rig-iq  /  Switch HF RC1-B   •     Engineering prototype     •     Do not fabricate',
     'External SDR only. Both relays and the preamp are fitted. Optional service links use the vacant K901 lands.',
     'Hardware RF and SEND priority. K1001 shunts the internal output node with coil power removed.',
     'Keep SDR disconnected pending transient, RF power, isolation, timing and thermal qualification.',
@@ -55,7 +55,7 @@ def relay(ref, coil, contacts):
 def supervisor(ref, code, rail):
     mpn = 'TLV803EA' + code + 'DBZR'
     return Part(ref, 'rc1:TLV803EA', mpn, donor.FP_SOT23,
-                {'1': 'GND', '2': 'RAILS_OK', '3': rail}, mpn=mpn, lcsc='GS',
+                {'1': 'GND', '2': 'RAILS_OK', '3': rail}, mpn=mpn, lcsc={'30':'C5218924','43':'C2864501'}[code],
                 datasheet='https://www.ti.com/lit/ds/symlink/tlv803e.pdf',
                 note='DBZ standard pinout only, active low open drain')
 
@@ -100,7 +100,7 @@ hf = Sheet('coupler', 'Unswitched through line and sample', [
 ])
 
 interlock = Sheet('interlock', 'Rail permission and TX priority', [
-    ('Both rails and explicit arm required. Gain relay does not follow PTT.', [
+    ('Three rails and a fresh arm edge required. Gain relay does not follow PTT.', [
         R('R725', '10k', 'ARM_REQ', 'GND'), R('R726', '10k', 'GAIN_REQ', 'GND'),
         R('R727', '10k', 'BIAS_REQ', 'GND'),
         gate('U705','U706', {'1':'ARM_REQ','2':'RAILS_OK','7':'ARMED','5':'ARMED','6':'GAIN_REQ','3':'GAIN_COIL'}),
@@ -114,12 +114,18 @@ interlock = Sheet('interlock', 'Rail permission and TX priority', [
     ('SEND dry contact only. No direct MCU monitor on PTT_N.', take('J701 C708 R716 R715 D703')),
     ('Immediate inhibit and delayed release', take('R721 D704 C705 R722 U704 C706 TP705 TP706')),
     ('Active-low inhibit drives both selector controls to zero', take(
-        'R710 R711 R723 R724 U705 C707 R712 R713 TP703 TP704 R714 D702')),
+        'R710 R711 R723 R724 U705 C707 R712 R713 TP703 TP704')),
+    ('Isolate the long LED lead from the hardware inhibit', [
+        R('R730', '10k', 'TX_HOLD_N', 'TX_LED_GATE'),
+        edit('Q101', ref='Q701', pins={'1':'TX_LED_GATE','2':'3V3D','3':'TX_LED_DRIVE'}, note='', spec=''),
+        edit('R714', pins={'1':'TX_LED_DRIVE'}),
+        edit('D702', pins={'1':'GND'}),
+    ]),
 ])
 
 selector = Sheet('selector', 'Receive selector and input clamps', [
     ('RF1 and RF4 terminated, RF2 RX ANT, RF3 tap', [
-        edit('U801', pins={'23':'TAP_HF'}), *take('C801 C802 R801 R802')]),
+        edit('U801', fp='rc1:PE42540-HF', pins={'23':'TAP_HF'}), *take('C801 C802 R801 R802')]),
     ('RF3 baseline clamp', [edit(n, pins={k:'TAP_HF' for k,v in PARTS[n].pins.items() if v=='RF3_IN'})
                            for n in ('D801','D803','D804','D805')]),
     ('Receive antenna input only', take('J801 R804 C803 R805 D802 D806 D807 D808')),
@@ -128,8 +134,13 @@ selector = Sheet('selector', 'Receive selector and input clamps', [
 lna = Sheet('preamp', 'Relay gain selection', [
     ('NC route through K901.7 and K901.2. Both NO contacts face U903.', [
         relay('K901','GAIN_RETURN', ['BYP_LINE','RXOUT','SWB_LNA','SWA_LNA','RXOUT_RAW','BYP_LINE']),
-        C('C902','100nF','SWA_LNA','LNA_IN'), edit('U903'),
-        C('C903','100nF','LNA_OUT','SWB_LNA')]),
+        C('C902','100nF','SWA_LNA','IN_MATCH'), edit('U903'),
+        C('C903','100nF','OUT_MATCH','SWB_LNA')]),
+    ('Stability trim. Links fitted, shunt capacitors open pending RF tests.', [
+        R('R908','0R','IN_MATCH','LNA_IN'), R('R909','0R','LNA_OUT','OUT_MATCH'),
+        C('C906','DNP','IN_MATCH',bom=False,lcsc='n/a',mpn='DNP'),
+        C('C907','DNP','OUT_MATCH',bom=False,lcsc='n/a',mpn='DNP'),
+    ]),
     ('Independent coil drive', [
         driver('Q903', 'GAIN_GATE', 'GAIN_RETURN'),
         edit('D1002',ref='D901',pins={'2':'GAIN_RETURN'},spec=''),
@@ -137,7 +148,7 @@ lna = Sheet('preamp', 'Relay gain selection', [
         C('C901','100nF','+5V')]),
     ('Bias with separate MCU request and hardware RX permission', [
         *take('Q901 R902 Q902 R903 R904'),
-        edit('R905',mpn='HPCR0805F47R0K9',lcsc='C363266'),
+        edit('R905',fp=donor.FP_R['1206'],mpn='1206W4F470JT5E',lcsc='C17969'),
         edit('C905'), edit('L901',value='22uH',mpn='MLZ1608M220WT000',lcsc='C383393'),
         edit('L902')]),
 ], notes=['Bias sequencing requires new firmware. Keep bias off until contacts settle.'])
@@ -160,4 +171,11 @@ for ref in ['R804','R1011']:
     ALL[ref].fp = donor.FP_R['0402']
     ALL[ref].note = 'Static bleed beside the launch'
 for p in ALL.values():
-    p.tier, p.rf = 'all', ('HF',)
+    p.tier, p.rf = ('never' if p.ref in ('C906','C907') else 'all'), ('HF',)
+
+import inhibit
+import detector
+
+detector.apply(sys.modules[__name__])
+inhibit.apply(sys.modules[__name__])
+ALL = {p.ref: p for s in SHEETS for _, group in s.groups for p in group}

@@ -4,6 +4,15 @@
 
 Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact reference. The [rev 0.7 design](../../kicad/tools/rev07_design.py) contributes circuit candidates. The [separate routed HF prototype](../../kicad/switch-hf-rc1/README.md) now includes the schematic, board, assembly maps and verification results. No power rating is claimed.
 
+## RC1-B acceptance
+
+[EST] Review the [power and timing envelope](../reviews/hf-inhibit.md), [detector corners](../reviews/hf-detector.md) and [return geometry](../reviews/hf-stack6.md) together. Keep the following open until independently checked.
+
+- [EST] Confirm the stack, U801 via fill, stencil, transformer pin map, contact polarity, SEND access and lid clearance. Resolve any incompatible component before board release.
+- [EST] Check all three rails, a stuck-high ARM request, power cycling with SEND asserted, short bursts and bias sequencing using protected instrumentation. Check for both late inhibit and premature release. Characterize USB attachment with both reservoir capacitors fitted.
+- [EST] Verify the firmware request order CTL1 then CTL2 on terminated ports first. Use 10 for the tap and 01 for RX ANT. Verify the physical path at low level before any increase. The prior firmware is outside this revision.
+- [EST] Demonstrate gain stability, input and output limits, cold sensitivity and the worst transient at the receiver jack, including SSB gaps, partial power and full supply loss. Define the receiving equipment limit before judging exposure. Keep real receivers disconnected.
+
 ## RF switch reference
 
 [EST] Retain the [U801 PE42540G-Z reference](../../kicad/rig-iq-rev07/output/bom-HF.csv) for the initial hardware comparison. Keep the terminated isolation state, hardware TX priority and supply-loss protection in scope. The [corrected clamp study](../../sim/vu/skyworks/RESULTS.md) and [protection review](../reviews/2027-01-01-switch-hf-rc1-protection.md) leave the final RF3 clamp population and powered and unpowered qualification open.

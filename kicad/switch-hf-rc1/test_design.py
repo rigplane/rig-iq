@@ -1,6 +1,7 @@
 """Offline regression checks against the saved board and assembly map."""
 import csv
-from itertools import product
+from math import dist
+from test_inhibit import check_priority
 import unittest
 
 from review import D, BOARD, boardside, fit, kid, kids, net, number, placements
@@ -14,7 +15,7 @@ class Design(unittest.TestCase):
                  for r,f in cls.fp.items() for p in kids(f,'pad') if p[1]}
 
     def test_board_nets(self):
-        self.assertEqual(set(self.fp)-set(D.ALL),set('H1 H2 H3 H4 TH1 TH2 TH3'.split()))
+        self.assertEqual(set(self.fp)-set(D.ALL),set('H1 H2 H3 H4 TH1 TH2 TH3 FID1 FID2 FID3'.split()))
         for ref,p in D.ALL.items():
             f = self.fp[ref]
             self.assertEqual(p.fp,f[1])
@@ -22,7 +23,7 @@ class Design(unittest.TestCase):
             self.assertEqual(set(p.pins), {pad[1] for pad in pads},ref)
             for pad in pads:
                 self.assertEqual(p.pins[pad[1]], net(pad), (ref,pad[1]))
-        self.assertEqual(sum(len(p.pins) for p in D.ALL.values()),434)
+        self.assertEqual(sum(len(p.pins) for p in D.ALL.values()),497)
 
     def test_compact_interfaces(self):
         a,b = fit.footprints(fit.PCB),fit.footprints(BOARD)
@@ -40,8 +41,9 @@ class Design(unittest.TestCase):
         rows = list(placements(self.root,self.fp))
         with (D.HERE/'placement.csv').open() as f:
             self.assertEqual(list(csv.reader(f))[1:],[list(map(str,row)) for row in rows])
-        self.assertEqual(len(rows),140)
+        self.assertEqual(len(rows),159)
         self.assertEqual({row[0] for row in rows if row[1]!='SMT'}, {'T301','T302','J701'})
+        self.assertFalse({'C906','C907'} & {r[0] for r in rows})
         self.assertTrue(all(row[5]=='F.Cu' for row in rows))
         self.assertFalse(any('PE4239' in p.mpn for p in D.ALL.values()))
         self.assertEqual(D.ALL['U801'].mpn,'PE42540G-Z')
@@ -54,8 +56,12 @@ class Design(unittest.TestCase):
         for ref,names in [('K901','+5V BYP_LINE RXOUT SWB_LNA SWA_LNA RXOUT_RAW BYP_LINE GAIN_RETURN'),
                           ('K1001','+5V GND FS_NODE - - FS_NODE GND RLY_COIL'),
                           ('R1006','RXOUT FS_NODE'),('C1003','FS_NODE SDR_OUT'),
-                          ('U903','LNA_IN GND LNA_OUT GND'),('C902','SWA_LNA LNA_IN'),
-                          ('C903','LNA_OUT SWB_LNA'),('J701','PTT_IN GND'),
+                          ('U903','LNA_IN GND LNA_OUT GND'),('C902','SWA_LNA IN_MATCH'),
+                          ('R908','IN_MATCH LNA_IN'),('R909','LNA_OUT OUT_MATCH'),
+                          ('C906','IN_MATCH GND'),('C907','OUT_MATCH GND'),
+                          ('Q701','TX_LED_GATE 3V3D TX_LED_DRIVE'),
+                          ('D702','GND LED_TX_A'),('R730','TX_HOLD_N TX_LED_GATE'),
+                          ('C903','OUT_MATCH SWB_LNA'),('J701','PTT_IN GND'),
                           ('R716','PTT_IN PTT_N'),('R1008','ARMED RLY_G'),
                           ('R906','GAIN_COIL GAIN_GATE'),('Q903','GAIN_GATE GND GAIN_RETURN'),
                           ('Q1001','RLY_G GND RLY_COIL'),('U103','GND RAILS_OK +5V'),
@@ -68,31 +74,44 @@ class Design(unittest.TestCase):
             self.assertEqual(self.n[ref,2],'GND')
 
     def test_static_priority(self):
-        # Boolean levels only. The Schmitt RC state is an independent input.
-        inputs = 'RAILS_OK ARM_REQ GAIN_REQ BIAS_REQ CMP_HF_N PTT_N HOLD_RC CTL1_IN CTL2_IN'.split()
-        for bits in product((False,True),repeat=len(inputs)):
-            rails,arm,gain,bias,rf,ptt,held,c1,c2 = bits
-            v = dict(zip(inputs,bits),GND=False)
-            def read(ref,i):
-                return v[self.n[ref,i]]
-            def gate(ref,out,*pins):
-                v[self.n[ref,out]] = all(read(ref,i) for i in pins)
-            gate('U706',7,1,2)
-            gate('U706',3,5,6)
-            gate('U703',4,1,3,6)
-            v[self.n['U704',4]] = read('U704',3 if read('U704',6) else 1)
-            gate('U705',7,1,2)
-            gate('U705',3,5,6)
-            gate('U707',4,1,3,6)
-            armed = rails and arm
-            receive = armed and rf and ptt and held
-            self.assertEqual((v['ARMED'],v['GAIN_COIL'],v['TX_HOLD_N'],v['LNA_EN'],
-                              read('U801',30),read('U801',29)),
-                             (armed,armed and gain,receive,receive and gain and bias,
-                              receive and c1,receive and c2),bits)
+        check_priority(self, self.n)
+
+    def test_switch_requests(self):
+        # pSemi DOC-77985-6.01 tables 5 and 7. V1 then V2 is the reverse
+        # of the firmware request order. Read the physical pad nets.
+        selected_pin = {(0,0):18, (1,0):7, (0,1):23, (1,1):2}
+        for request, source in [('00','ISO50_1'), ('01','RXANT_SW'),
+                                ('10','TAP_HF'), ('11','ISO50_4')]:
+            levels = dict(zip(('CTL1','CTL2'),map(int, request)))
+            code = tuple(levels[self.n['U801', n]] for n in (29,30))
+            self.assertEqual(self.n['U801',selected_pin[code]], source)
+
+    def test_short_routes(self):
+        for key, limit, holes in [('TX_HOLD_N', 30, 4), ('+5V_SW', 5, 0),
+                                  ('N_HF', 6, 0), ('OUT_HF', 20, 0)]:
+            seg = [s for s in kids(self.root,'segment') if net(s)==key]
+            self.assertTrue(seg, key)
+            length = sum(dist(number(s,'start'),number(s,'end')) for s in seg)
+            self.assertLess(length, limit, key)
+            self.assertLessEqual(sum(net(v)==key for v in kids(self.root,'via')),holes,key)
+        # Local bypass links on the component layer to U801 pin 27.
+        direct = {frozenset((number(t,'start'),number(t,'end')))
+                  for t in kids(self.root,'segment') if net(t)=='3V3_SAFE'
+                  and kid(t,'layer')[1]=='F.Cu' and float(kid(t,'width')[1])>=.25}
+        path = [(145.7925,135.75),(144.25,135.75),(144.2,134.575),(142.35,134.575)]
+        for a,b in zip(path,path[1:]):
+            self.assertIn(frozenset((a,b)), direct)
+        for t in kids(self.root,'segment'):
+            if net(t)!='+5V' or kid(t,'layer')[1]!='F.Cu':
+                continue
+            a,b = number(t,'start'), number(t,'end')
+            for k in range(int(10*dist(a,b))+1):
+                f = k/max(1,int(10*dist(a,b)))
+                x,y = (u+(v-u)*f for u,v in zip(a,b))
+                self.assertFalse(156.6<x<162.2 and 114.2<y<119.0, (x,y))
 
     def test_rf_tracks(self):
-        keys = set('ANT_HF RADIO_HF TAP_HF FWD_HF RXOUT_RAW BYP_LINE SWA_LNA LNA_IN LNA_OUT SWB_LNA RXOUT FS_NODE SDR_OUT RXANT_SW RXANT_IN'.split())
+        keys = set('ANT_HF RADIO_HF TAP_HF FWD_HF RXOUT_RAW BYP_LINE SWA_LNA IN_MATCH LNA_IN LNA_OUT OUT_MATCH SWB_LNA RXOUT FS_NODE SDR_OUT RXANT_SW RXANT_IN'.split())
         self.assertFalse({net(v) for v in kids(self.root,'via')} & keys)
         tracks = [seg for seg in kids(self.root,'segment') if net(seg) in keys]
         self.assertEqual(keys,{net(seg) for seg in tracks})
