@@ -37,7 +37,7 @@
 #define FUSB_USB_REV 0x0002 /* bcdDevice */
 #define FUSB_STR_MANUFACTURER u"rig-iq project"
 #ifdef RIGIQ_RC1C_BENCH
-#define FUSB_STR_PRODUCT u"rig-iq Switch HF RC1-D bench"
+#define FUSB_STR_PRODUCT u"rig-iq Switch HF RC1-E bench"
 #define RIGIQ_USB_MAX_POWER 0xFA /* request 500 mA configured, verify actual load */
 #else
 #define FUSB_STR_PRODUCT u"rig-iq"

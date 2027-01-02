@@ -185,10 +185,13 @@ def simulate(r, *, tap_count=12, pad_ohms=None, r612=18000):
     return {k: round(v, 6) if isinstance(v, float) else v for k, v in result.items()}
 
 
-def linear(pad, *, tap_count=12, pad_ohms=None, r612=18000):
+def linear(pad, *, tap_count=12, pad_ohms=None, r612=18000, coupling_db=0, series_ohms=2):
     """Small-signal ANT and RADIO excitation separately, both matched, bypass RX."""
-    net = deck(Run(pad=pad, gamma=0, bat='nom', state='rx'), tap_count=tap_count,
+    net = deck(Run(pad=pad, gamma=0, bat='nom', state='rx', coupling_db=coupling_db), tap_count=tap_count,
                pad_ohms=pad_ohms, r612=r612).split('.tran ')[0]
+    if series_ohms < 0 or net.count('Rpath tap fs 2\n') != 1:
+        raise ValueError('Check bypass series model')
+    net = net.replace('Rpath tap fs 2\n',f'Rpath tap fs {series_ohms}\n')
     source = net[net.index('Vrf src'):net.index('E301 radio')]
     traces = []
     for drive, receive in [('ant', 'radio'), ('radio', 'ant')]:

@@ -141,7 +141,7 @@ const char *rc1_step(rc1_t *s, uint16_t now, bool online, uint16_t pins, uint16_
     case CMD_PING:
         return s->arm ? "OK PING\n" : "ERR disarmed\n";
     case CMD_VER:
-        return "OK rig-iq switch-hf-rc1d bench 2\n";
+        return "OK rig-iq switch-hf-rc1e bench 3\n";
     case CMD_CLEAR_TX:
         s->swtx = false;
         return "OK TX 0\n";

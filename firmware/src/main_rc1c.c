@@ -1,4 +1,4 @@
-/* Switch HF RC1-D bench. U201 CH32X035F7P6. Use terminated bench ports. */
+/* Switch HF RC1-E bench. U201 CH32X035F7P6. Use terminated bench ports. */
 #include "ch32fun.h"
 #include "hal.h"
 #include "hf_bench.h"
@@ -22,7 +22,7 @@ static void init_requests(void)
     GPIOB->CFGLR = (GPIOB->CFGLR & ~(15u << 4)) | (GPIO_CFGLR_OUT_2Mhz_PP << 4);
     hal_inputs_init(); /* PA0 floating, no pull-up through R707 */
 
-    /* RC1-D monitor taps are passive. PC14/15 stay in GPIO mode.
+    /* RC1-E monitor taps are passive. PC14/15 stay in GPIO mode.
      * Hold USBPD in reset with its clock off, even on warm handover.
      * PC16/17 use a different USB FS peripheral. CH32X035RM 3.4.9. */
     RCC->AHBRSTR |= RCC_USBPDRST;
@@ -41,6 +41,16 @@ static void init_requests(void)
     EXTI->FTENR |= RC1_ALL;
     EXTI->INTFR = RC1_ALL;
     EXTI->INTENR |= RC1_ALL;
+}
+
+/* Recheck after USB configuration and on every pass. A failed readback
+ * must not be interpreted as valid permission from the RF monitors. */
+static bool monitor_gpio_valid(void)
+{
+    _Static_assert(RC1_HOLD == (1u << 14) && RC1_RF == (1u << 15), "PC14/15");
+    return (RCC->AHBRSTR & RCC_USBPDRST) && !(RCC->AHBPCENR & RCC_USBPD)
+        && !(AFIO->CTLR & AFIO_CTLR_USBPD_IN_HVT)
+        && (GPIOC->CFGHR >> 24) == 0x44u;
 }
 
 static uint16_t sample_inputs(void)
@@ -119,7 +129,7 @@ int main(void)
          * ADC, formatting, delay or a wait for the host. */
         __disable_irq();
         __asm__ volatile("" ::: "memory");
-        bool online = hf_usb_begin();
+        bool online = hf_usb_begin() && monitor_gpio_valid();
         rc1_phase_t before = s.phase;
         bool tx_before = s.swtx;
         uint8_t byte;

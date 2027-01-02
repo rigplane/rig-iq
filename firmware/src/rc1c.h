@@ -1,4 +1,4 @@
-/* rig-iq Switch HF RC1-D bench controller. Logic feedback only, no contact sensors. */
+/* rig-iq Switch HF RC1-E bench controller. Logic feedback only, no contact sensors. */
 #ifndef RIGIQ_RC1C_H
 #define RIGIQ_RC1C_H
 

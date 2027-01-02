@@ -4,16 +4,16 @@
 
 Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact reference. The [rev 0.7 design](../../kicad/tools/rev07_design.py) contributes circuit candidates. The [separate routed HF prototype](../../kicad/switch-hf-rc1/README.md) now includes the schematic, board, assembly maps and verification results. No power rating is claimed.
 
-## RC1-C acceptance
+## RC1-E acceptance
 
-[EST] Review the [power and timing envelope](../reviews/hf-inhibit.md), [detector corners](../reviews/hf-detector.md) and [return geometry](../reviews/hf-stack6.md) together. Keep the following open until independently checked.
+[EST] Start with the [RC1-E disposition](../reviews/hf-rc1e.md). Use the older [power and timing envelope](../reviews/hf-inhibit.md), [detector corners](../reviews/hf-detector.md) and [return geometry](../reviews/hf-stack6.md) together. Keep the following open until independently checked.
 
 - [EST] Confirm the stack, U801 via fill, stencil, transformer pin map, contact polarity, SEND access and lid clearance. Resolve any incompatible component before board release.
 - [EST] Check all three rails, a stuck-high ARM request, power cycling with SEND asserted, short bursts and bias sequencing using protected instrumentation. Check for both late inhibit and premature release. Characterize USB attachment with both reservoir capacitors fitted.
 - [EST] Verify the firmware request order CTL1 then CTL2 on terminated ports first. Use 10 for the tap and 01 for RX ANT. Verify the physical path at low level before any increase. Use the [separate bench target](../../firmware/RC1C.md) only after USB interruption tests.
 - [EST] Demonstrate gain stability, input and output limits, cold sensitivity and the worst transient at the receiver jack, including SSB gaps, partial power and full supply loss. Define the receiving equipment limit before judging exposure. Keep real receivers disconnected.
 
-[EST] Preserve the working [single-core reference](../bringup-rev06.md) intact. Repeat A/B with the same calibration and explicitly identify any added output diodes. Separate the bare pair test from the installed receiver path. Pin 4 of T301 and pin 1 of T302 join at TAP_RAW, before R806 and R808. R807 shunts their midpoint. The four RF3 diodes are at TAP_HF after the pad. Verify the [coupled model](../../sim/switch_hf_rc1/coupled.md) at both ports.
+[EST] Preserve the working [single-core reference](../bringup-rev06.md) intact. Repeat A/B with the same calibration and explicitly identify any added output diodes. Separate the bare pair test from the installed receiver path. Pin 4 of T301 and pin 1 of T302 join at TAP_RAW, before R806 and R808. R807 shunts their midpoint. The twelve RF3 diodes are at TAP_HF after the pad. Verify the [RC1-E study](../../sim/switch_hf_rc1/candidate_e.py) at both ports.
 
 ## RF switch reference
 
@@ -57,7 +57,7 @@ Supply two complete, individually marked through-hole assemblies as one traceabl
 | Coupler | [Model, uncertainty-aware CSV screens and tests](../../sim/switch_hf_rc1/README.md) | Validate the fixture, compare both assemblies and select one pattern. Qualify a reference before lot acceptance. Measure FWD independently. |
 | Mechanical | [Trial base and clearance checks](../../mechanical/switch_hf_rc1/README.md) | Check the [updated trial](../../kicad/switch-hf-rc1/case_fit.py) with actual lead forms, retention and connector loads. Redesign the enclosure as needed for assembly, isolation and heat. |
 | Protection | [Independent circuit review](../reviews/2027-01-01-switch-hf-rc1-protection.md) | Resolve partial supply loss, RF onset, below-trip exposure, SEND interface, passive limiting and return paths. Establish limits for each supported receiver. |
-| USB | [Development firmware on the rev 0.6 pin map](../../firmware/README.md) | Verify source switching, reset and TX override on hardware. Implement the new arm, gain and bias requests and recalibrate the ADC. Obtain a production USB identifier. |
+| USB | [Dedicated bench image](../../firmware/RC1C.md) | Verify source switching, reset and TX override on hardware. Verify the arm, gain and bias sequence and recalibrate the ADC. Obtain a production USB identifier. |
 | Receiver performance | [Older measurements](../bringup-rev06.md) | Compare weak signals in equal bandwidth and strong adjacent signals with the intended passive receive path. Make the gain decision from those results. |
 | Layout | [SIM] [Routed board and electrical checks](../../kicad/switch-hf-rc1/README.md) | Verify controlled impedance against the chosen stack-up, routing, thermal limits and all connector keepouts. Require netlist, ERC, DRC, assembly and independent RF review before generating manufacturing files. |
 

@@ -47,7 +47,7 @@ A.HV = {'ANT_HF','RADIO_HF'}
 A.VU_THRU = set()
 L.FENCED = A.KEEPSET = A.RF = A.HV | set('TAP_RAW TAP_MID TAP_HF FWD_HF ISO50_1 ISO50_4 RXANT_IN RXANT_SW RXOUT_RAW RXOUT BYP_LINE SWA_LNA SWB_LNA IN_MATCH OUT_MATCH LNA_IN LNA_OUT FS_NODE SDR_OUT'.split())
 A.POWER |= {'GAIN_RETURN', '3V3_SAFE', 'VIN_SAFE', 'SAFE_CHG'}
-L.TEXTS = [('rig-iq   /   HF RC1-D', 37, 1.35), ('RADIO', 8.5, 4.0), ('ANT', 70, 4.0)]
+L.TEXTS = [('rig-iq   /   HF RC1-E', 37, 1.35), ('RADIO', 8.5, 4.0), ('ANT', 70, 4.0)]
 # Dense board. Give test pads the same designator placement rules as other parts.
 K.TP.labels = lambda b: []
 K.REFS.PASSIVE = {name for name,_ in K.REFS.CLASSES} | {'probe pads'}
@@ -336,7 +336,7 @@ def release_metadata(path):
     if not g.kid(pcb, 'title_block'):
         pcb.insert(pcb.index(g.kid(pcb,'layers')), [
             'title_block', ['title', g.q('rig-iq Switch HF engineering study')],
-            ['rev',g.q('RC1-D')], ['date',g.q('2027-01-02')],
+            ['rev',g.q('RC1-E')], ['date',g.q('2027-01-02')],
             ['comment','1',g.q('Qualification pending - fabrication on hold')]])
     for fp in g.kids(pcb,'footprint'):
         if g.kid(fp,'property')[2] == 'J201':

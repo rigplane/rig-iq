@@ -12,7 +12,7 @@ PARTS = {p.ref: p for s in donor.SHEETS for _, group in s.groups for p in group}
 VARIANTS = {'HF': ('HF', 'switch', 'Full receive path')}
 BASE_VARIANT = 'HF'
 ROOT_NOTES = [
-    'rig-iq  /  Switch HF RC1-D   •     Engineering prototype     •     Do not fabricate',
+    'rig-iq  /  Switch HF RC1-E   •     Engineering prototype     •     Do not fabricate',
     'External SDR only. Both relays and the preamp are fitted. Optional service links use the vacant K901 lands.',
     'Hardware RF and SEND priority. K1001 shunts the internal output node with coil power removed.',
     'Keep SDR disconnected pending transient, RF power, isolation, timing and thermal qualification.',
@@ -103,9 +103,9 @@ hf = Sheet('coupler', 'Unswitched through line and sample', [
         edit('R305'),
     ]),
     ('Sample pad before the RF3 limiter', [
-        R('R806','8.2R','TAP_RAW','TAP_MID','1206',mpn='SR1206FR-7T8R2L',lcsc='C5925377',spec='1%, 0.75 W'),
-        R('R807','390R','TAP_MID','GND','1206',mpn='1206W4F3900T5E',lcsc='C4491',spec='1%, 0.25 W'),
-        R('R808','8.2R','TAP_MID','TAP_HF','1206',mpn='SR1206FR-7T8R2L',lcsc='C5925377',spec='1%, 0.75 W'),
+        R('R806','15R','TAP_RAW','TAP_MID','1206',mpn='CRCW120615R0FKEAHP',lcsc='C2078730',spec='1%, 0.75 W'),
+        R('R807','1k','TAP_MID','GND','1206',mpn='1206W4F1001T5E',lcsc='C4410',spec='1%, 0.25 W'),
+        R('R808','15R','TAP_MID','TAP_HF','1206',mpn='CRCW120615R0FKEAHP',lcsc='C2078730',spec='1%, 0.75 W'),
     ]),
     ('Forward detection', take('R601 R602 D601 D602 C601 R603 TP601')),
     ('Forward ADC buffer, unused half is a grounded follower', [

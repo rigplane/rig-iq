@@ -7,7 +7,7 @@
 	(title_block
 		(title "rig-iq Switch HF / Unswitched through line and sample")
 		(date "2027-01-02")
-		(rev "RC1-D study")
+		(rev "RC1-E study")
 		(company "rig-iq")
 	)
 	(lib_symbols
@@ -3844,7 +3844,7 @@
 				)
 			)
 		)
-		(property "Value" "8.2R"
+		(property "Value" "15R"
 			(at 35.56 113.03 90)
 			(effects
 				(font
@@ -3870,7 +3870,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "SR1206FR-7T8R2L"
+		(property "MPN" "CRCW120615R0FKEAHP"
 			(at 35.56 110.49 0)
 			(effects
 				(font
@@ -3879,7 +3879,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C5925377"
+		(property "LCSC" "C2078730"
 			(at 35.56 110.49 0)
 			(effects
 				(font
@@ -3999,7 +3999,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "390R"
+		(property "Value" "1k"
 			(at 62.23 124.46 0)
 			(effects
 				(font
@@ -4026,7 +4026,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "1206W4F3900T5E"
+		(property "MPN" "1206W4F1001T5E"
 			(at 59.69 123.19 0)
 			(effects
 				(font
@@ -4035,7 +4035,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C4491"
+		(property "LCSC" "C4410"
 			(at 59.69 123.19 0)
 			(effects
 				(font
@@ -4192,7 +4192,7 @@
 				)
 			)
 		)
-		(property "Value" "8.2R"
+		(property "Value" "15R"
 			(at 91.44 113.03 90)
 			(effects
 				(font
@@ -4218,7 +4218,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "SR1206FR-7T8R2L"
+		(property "MPN" "CRCW120615R0FKEAHP"
 			(at 91.44 110.49 0)
 			(effects
 				(font
@@ -4227,7 +4227,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C5925377"
+		(property "LCSC" "C2078730"
 			(at 91.44 110.49 0)
 			(effects
 				(font

@@ -267,5 +267,5 @@ int main(void)
     inhibit_priority();
     /* Cross a 16-bit tick rollover at every point in the sequence. */
     for (unsigned t = 64500; t <= 65536; ++t) sequence(t, t & 1);
-    puts("RC1-D bench protocol, timing, inhibit and restart tests passed");
+    puts("RC1-E bench protocol, timing, inhibit and restart tests passed");
 }

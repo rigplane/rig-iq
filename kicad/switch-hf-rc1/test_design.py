@@ -42,7 +42,7 @@ class Design(unittest.TestCase):
         with (D.HERE/'placement.csv').open() as f:
             self.assertEqual(list(csv.reader(f))[1:],[list(map(str,row)) for row in rows])
         self.assertEqual(len(rows),179)
-        self.assertEqual(kid(kid(self.root,'title_block'),'rev')[1],'RC1-D')
+        self.assertEqual(kid(kid(self.root,'title_block'),'rev')[1],'RC1-E')
         self.assertIn('exclude_from_pos_files',kid(self.fp['J201'],'attr'))
         self.assertEqual({row[0] for row in rows if row[1]!='SMT'}, {'T301','T302','J701'})
         self.assertTrue({'C906','C907'} <= {r[0] for r in rows})
@@ -78,9 +78,9 @@ class Design(unittest.TestCase):
         for ref in ('R725','R726','R727'):
             self.assertEqual(self.n[ref,2],'GND')
 
-    def test_rc1d_parts(self):
-        for ref, value, code in [('R806','8.2R','C5925377'),('R808','8.2R','C5925377'),
-                                 ('R807','390R','C4491'),('R601','820R','C2792801'),
+    def test_rc1e_parts(self):
+        for ref, value, code in [('R806','15R','C2078730'),('R808','15R','C2078730'),
+                                 ('R807','1k','C4410'),('R601','820R','C2792801'),
                                  ('C902','10nF','C15195'),('C903','10nF','C15195')]:
             part = D.ALL[ref]
             self.assertEqual((part.value,part.lcsc), (value,code), ref)

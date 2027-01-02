@@ -1,8 +1,12 @@
 # HF tandem-match first-article screen
 
-Order finished, pinned and electrically marked T301/T302 pairs. Preserve the one-turn coax orientation, single-end braid connection and pin map in the [HF sheet generator](../../kicad/tools/rev07_design.py). Require the winding supplier to identify pair, lot, stack, core material, turns, insulation, lead dress and drawing revision. The receiving operation installs and tests completed assemblies. Obtain a dimensional drawing and verify connector, shield and enclosure clearance on actual parts.
+[EST] Specify finished, pinned and electrically marked T301/T302 pairs. Preserve the one-turn coax orientation, single-end braid connection and pin map in the [HF sheet generator](../../kicad/tools/rev07_design.py). Require the winding supplier to identify pair, lot, stack, core material, turns, insulation, lead dress and drawing revision. The receiving operation installs and tests completed assemblies. Obtain a dimensional drawing and verify connector, shield and enclosure clearance on actual parts.
 
-**Configuration conflict.** [Plan P2](../../docs/rev07-dual-band-plan.md) specifies doubled cores for both positions. The generated design uses single T301 (current), double T302 (voltage), with distinct footprints. Compare vendor-built 1+2 and 2+2 on the same electrical fixture; verify the doubled T301 mechanically before selecting it. The single/single sample is a control. Each winding has a one-turn side and a ten-turn side [existing design]. A core count change preserves this turns ratio.
+**Historical donor comparison.** [Plan P2](../../docs/rev07-dual-band-plan.md) specifies doubled cores for both positions. The rev 0.7 donor uses single T301 (current), double T302 (voltage), with distinct footprints. Compare vendor-built 1+2 and 2+2 on the same electrical fixture; verify the doubled T301 mechanically before selecting it. The single/single sample is a control. Each winding has a one-turn side and a ten-turn side [existing design]. A core count change preserves this turns ratio.
+
+## Current switch
+
+[EST] Preserve the working [assembled control](VNA.md). The [RC1-E layout](../../kicad/switch-hf-rc1/README.md) reserves both double stacks. The [present comparison](../../docs/reviews/hf-rc1e.md) uses the RC1-E pad overrides. The defaults in [coupled.py](coupled.py), [sharing](coupled_sharing.md) and [forward balance](fwd_balance.py) reproduce RC1-D. Use the variant column in each output.
 
 ## Reproduce
 

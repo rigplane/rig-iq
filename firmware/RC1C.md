@@ -1,4 +1,4 @@
-# rig-iq Switch HF RC1-D bench firmware
+# rig-iq Switch HF RC1-E bench firmware
 
 **Keep the SDR disconnected. Use protected instruments and terminated ports.
 Fabrication and high-power tests remain on hold.** This image exercises the
@@ -20,12 +20,12 @@ make -B -C firmware fw-hf-bench PREFIX=riscv64-elf
 ```
 
 [PUB] Use a bare-metal GCC with RV32IMAC/Zicsr, ILP32, libgcc and binutils.
-The RC1-D target uses target libc headers where available, with declaration-only
+The RC1-E target uses target libc headers where available, with declaration-only
 fallbacks under `freestanding/` for a compiler without them. ch32fun supplies
 the runtime. Set `CH32FUN` to override the checkout. Rebuild with `-B` when
 changing toolchains or flags. The output is `firmware/build/hf-bench/switch-hf-bench.bin`
 with matching ELF and map. **Do not use `make flash`** here. Both `fw` and
-`flash` still target rev 0.6. RC1-D has no programming target.
+`flash` still target rev 0.6. RC1-E has no programming target.
 
 The earlier `fw-rc1c` and `test-rc1c` names now run these same HF bench targets.
 Check `VER` for the revision. An old RC1-C binary lacks the USB event handling below.
@@ -53,7 +53,7 @@ during each transition. Confirm the actual GPIO edges and contact motion.
 
 ## What the controller can observe
 
-**Requires the RC1-D feedback taps. Do not load on RC1-B or RC1-C.** These
+**Requires the RC1-E feedback taps. Do not load on RC1-B or RC1-C.** These
 earlier boards have unused pads where this image expects driven levels.
 [DS] [WCH CH32X035 datasheet, table 2-1](https://files.seeedstudio.com/wiki/XIAO-CH32X035/downloads/getting-started/CH32X035DS0.PDF)
 lists the TSSOP-20 assignments. All feedback pins are floating digital
@@ -102,7 +102,7 @@ requests and never automatically retry an ARM command.
 
 | Command | Effect |
 |---|---|
-| `VER`, `GET` | Identify `rig-iq switch-hf-rc1d bench 2` or read current status. |
+| `VER`, `GET` | Identify `rig-iq switch-hf-rc1e bench 3` or read current status. |
 | `PING` | Refresh an active lease. Returns `ERR disarmed` while disarmed. |
 | `ARM 1` | One attempt, accepted only in READY. Rejected attempts are discarded. |
 | `ARM 0` | Immediately request termination, remove bias and drop both relay requests. |
@@ -144,3 +144,7 @@ The `*_req` and `ctl` fields report requests only. There is no direct
 telemetry for individual rail voltages, ARMED, HOLD_OK, bias
 current, relay contacts or RF isolation. ADC calibration and physical timing
 remain open. Host tests cover state transitions, parser, timer rollover and mocked CDC events. They do not exercise physical USB or board timing.
+
+### GPIO readback for RC1-E
+
+[PUB] PC14 and PC15 are digital monitors. The HF target holds USBPD in reset, disables its clock and clears the elevated input threshold. USB FS uses a separate block. The main loop reads back the reset, clock, threshold and both floating-input fields after USB initialization on every pass. Invalid configuration takes the offline path and clears requests. This check does not prove electrical loading, signal levels or contact position. Confirm the reset bit stays readable with the PD clock gated. If it does not, keep the board disarmed and investigate before changing the guard.

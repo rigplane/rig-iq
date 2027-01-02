@@ -7,11 +7,11 @@
 	(title_block
 		(title "rig-iq Switch HF / top level")
 		(date "2027-01-02")
-		(rev "RC1-D study")
+		(rev "RC1-E study")
 		(company "rig-iq")
 	)
 	(lib_symbols)
-	(text "rig-iq  /  Switch HF RC1-D   •     Engineering prototype     •     Do not fabricate"
+	(text "rig-iq  /  Switch HF RC1-E   •     Engineering prototype     •     Do not fabricate"
 		(exclude_from_sim no)
 		(at 20.32 20.32 0)
 		(effects
