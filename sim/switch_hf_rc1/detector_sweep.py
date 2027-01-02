@@ -72,7 +72,7 @@ def circuit(c, mhz, watts, points=40, duration=40):
         clamp = f'IS={ic}n N=1.08 RS=24 CJO={cc}p VJ=0.45 M=0.50'
         diode = f'IS={ir}n N=1.06 RS=2.7 CJO={cr}p VJ=0.65 M=0.37'
         package = ''
-        readout = f'R603 out div {100000*(1-.01*s)}\nR612 div 0 {22000*(1+.01*s)}\nCinput div 0 5p'
+        readout = f'R603 out div {100000*(1-.01*s)}\nR612 div 0 {18000*(1+.01*s)}\nCinput div 0 5p'
         sense = 'div'
     stray = {-1: 2, 0: 1, 1: .5}[s]
     amplitude = 2*sqrt(100*watts)*10**(source_db(c)/20)

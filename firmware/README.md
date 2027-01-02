@@ -1,6 +1,6 @@
 # Rig IQ firmware (CH32X035)
 
-**Switch HF RC1-C** has a [separate bench image and protocol](RC1C.md).
+**Switch HF RC1-D** has a [separate bench image and protocol](RC1C.md).
 The targets and commands below apply to rev 0.6 only.
 
 Target: WCH CH32X035F7P6 (schematic rev 0.6). The hardware-independent

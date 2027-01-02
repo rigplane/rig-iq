@@ -23,7 +23,7 @@ class Design(unittest.TestCase):
             self.assertEqual(set(p.pins), {pad[1] for pad in pads},ref)
             for pad in pads:
                 self.assertEqual(p.pins[pad[1]], net(pad), (ref,pad[1]))
-        self.assertEqual(sum(len(p.pins) for p in D.ALL.values()),503)
+        self.assertEqual(sum(len(p.pins) for p in D.ALL.values()),533)
 
     def test_compact_interfaces(self):
         a,b = fit.footprints(fit.PCB),fit.footprints(BOARD)
@@ -41,9 +41,11 @@ class Design(unittest.TestCase):
         rows = list(placements(self.root,self.fp))
         with (D.HERE/'placement.csv').open() as f:
             self.assertEqual(list(csv.reader(f))[1:],[list(map(str,row)) for row in rows])
-        self.assertEqual(len(rows),162)
+        self.assertEqual(len(rows),179)
+        self.assertEqual(kid(kid(self.root,'title_block'),'rev')[1],'RC1-D')
+        self.assertIn('exclude_from_pos_files',kid(self.fp['J201'],'attr'))
         self.assertEqual({row[0] for row in rows if row[1]!='SMT'}, {'T301','T302','J701'})
-        self.assertFalse({'C906','C907'} & {r[0] for r in rows})
+        self.assertTrue({'C906','C907'} <= {r[0] for r in rows})
         self.assertTrue(all(row[5]=='F.Cu' for row in rows))
         self.assertFalse(any('PE4239' in p.mpn for p in D.ALL.values()))
         self.assertEqual(D.ALL['U801'].mpn,'PE42540G-Z')
@@ -76,8 +78,8 @@ class Design(unittest.TestCase):
         for ref in ('R725','R726','R727'):
             self.assertEqual(self.n[ref,2],'GND')
 
-    def test_rc1c_parts(self):
-        for ref, value, code in [('R806','6.8R','C414930'),('R808','6.8R','C414930'),
+    def test_rc1d_parts(self):
+        for ref, value, code in [('R806','8.2R','C5925377'),('R808','8.2R','C5925377'),
                                  ('R807','390R','C4491'),('R601','820R','C2792801'),
                                  ('C902','10nF','C15195'),('C903','10nF','C15195')]:
             part = D.ALL[ref]
@@ -86,8 +88,39 @@ class Design(unittest.TestCase):
                 self.assertIn('1206',self.fp[ref][1])
         self.assertEqual({(ref,p) for (ref,p),n in self.n.items() if n=='TAP_RAW'},
                          {('T301',4),('T302',1),('R806',1)})
-        for ref in ('D801','D803','D804','D805'):
+        for ref in ('D801','D803','D804','D805') + tuple('D'+str(i) for i in range(809,817)):
             self.assertEqual({self.n[ref,1], self.n[ref,2]}, {'TAP_HF','GND'})
+
+    def test_monitor_and_reserve(self):
+        for ref, pin, signal, fb, ohms in [
+                ('R210',1,'CLR_N','CLR_FB','1k'), ('R211',2,'TX_HOLD_N','HOLD_FB','22k'),
+                ('R212',3,'CMP_HF_N','RF_FB','1k'), ('R213',12,'SEND_N','SEND_FB','1k')]:
+            self.assertEqual((self.n['U201',pin],self.n[ref,1],self.n[ref,2],D.ALL[ref].value),
+                             (fb,signal,fb,ohms))
+        for ref, a, b in [('C121','3V3_SAFE','GND'),('D1002','RLY_COIL','GND'),
+                          ('D901','+5V','GAIN_RETURN'),('R910','SWA_LNA','GND'),
+                          ('R911','SWB_LNA','GND')]:
+            self.assertEqual((self.n[ref,1],self.n[ref,2]),(a,b))
+        self.assertEqual([D.ALL['R'+str(i)].lcsc for i in range(301,305)],
+                         ['C2765767'] + ['C620871']*3)
+        self.assertEqual([D.ALL[r].value for r in ['C906','C907','R908','R909','D1002']],
+                         ['15pF','15pF','10R','10R','BZT52C15S'])
+        self.assertEqual(D.ALL['C121'].mpn,'T520B107M010ATE070')
+        self.assertEqual(sum(self.n.get((r,1))=='TAP_HF' for r in D.ALL if r.startswith('D')),6)
+        self.assertEqual(sum(self.n.get((r,2))=='TAP_HF' for r in D.ALL if r.startswith('D')),6)
+
+    def test_polarity_witnesses(self):
+        # Top side, +Y up and lower-left datum, independent of feeder angles.
+        from math import cos, sin, radians
+        by_ref = {row[0]:row for row in placements(self.root,self.fp)}
+        for ref, angle, x1, y1 in [('D1002',270,70.25,27.80), ('C121',180,13.95,40.38)]:
+            row = by_ref[ref]
+            self.assertEqual((row[4],row[5]),(angle,'F.Cu'))
+            p = next(p for p in kids(self.fp[ref],'pad') if p[1]=='1')
+            dx,dy = number(p,'at')
+            t = radians(row[4])
+            self.assertAlmostEqual(float(row[2])+dx*cos(t)+dy*sin(t),x1)
+            self.assertAlmostEqual(float(row[3])+dx*sin(t)-dy*cos(t),y1)
 
     def test_user_legends(self):
         labels = {g[1]:g for g in kids(self.root,'gr_text') if kid(g,'layer')[1]=='B.SilkS'}

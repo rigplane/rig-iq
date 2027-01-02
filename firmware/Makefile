@@ -1,6 +1,6 @@
 # Rig IQ firmware
 #
-#   make test-rc1c / make fw-rc1c    Switch HF RC1-C bench only (see RC1C.md)
+#   make test-hf-bench / make fw-hf-bench    Switch HF RC1-D bench only (see RC1C.md)
 #   make test    run host unit tests of the hardware-independent control logic
 #   make fw      cross-build build/rigiq.{elf,bin,map} for the CH32X035F7P6
 #   make flash   program build/rigiq.bin with wchisp (MCU in the ROM bootloader)
@@ -103,22 +103,24 @@ clean:
 
 .PHONY: test fw flash clean
 
-# Switch HF RC1-C bench only. Separate entry point, USB identity, objects and
+# Switch HF RC1-D bench only. Separate entry point, USB identity, objects and
 # image. The rev 0.6 fw and flash targets above keep their original meaning.
-RC1_OUT = build/rc1c
+RC1_OUT = build/hf-bench
 RC1_OBJS = $(addprefix $(RC1_OUT)/,ch32fun.o fsusb.o main_rc1c.o rc1c.o hal.o usb_cdc.o)
 RC1_FLAGS = $(FW_COMMON) -DRIGIQ_RC1C_BENCH=1 -ffreestanding -idirafter freestanding
-$(RC1_OBJS): freestanding/stdio.h freestanding/string.h
+$(RC1_OBJS): src/hf_bench.h freestanding/stdio.h freestanding/string.h
 
-.PHONY: fw-rc1c test-rc1c
-fw-rc1c: $(RC1_OUT)/switch-hf-rc1c.bin
-	$(SIZE) $(RC1_OUT)/switch-hf-rc1c.elf
+.PHONY: fw-rc1c test-rc1c fw-hf-bench test-hf-bench
+fw-rc1c: fw-hf-bench
+test-rc1c: test-hf-bench
+fw-hf-bench: $(RC1_OUT)/switch-hf-bench.bin
+	$(SIZE) $(RC1_OUT)/switch-hf-bench.elf
 
 $(RC1_OUT)/ch32fun.o: $(CH32FUN)/ch32fun/ch32fun.c src/funconfig.h
 	@mkdir -p $(RC1_OUT)
 	$(CC) $(RC1_FLAGS) -c -o $@ $<
 
-$(RC1_OUT)/fsusb.o: $(CH32FUN)/extralibs/fsusb.c src/usb_config.h src/funconfig.h
+$(RC1_OUT)/fsusb.o: src/hf_fsusb.c $(CH32FUN)/extralibs/fsusb.c $(CH32FUN)/extralibs/fsusb.h src/usb_config.h src/funconfig.h
 	@mkdir -p $(RC1_OUT)
 	$(CC) $(RC1_FLAGS) -c -o $@ $<
 
@@ -126,14 +128,17 @@ $(RC1_OUT)/%.o: src/%.c $(FW_HDRS) src/rc1c.h
 	@mkdir -p $(RC1_OUT)
 	$(CC) $(RC1_FLAGS) $(FW_WARN) -c -o $@ $<
 
-$(RC1_OUT)/switch-hf-rc1c.elf: $(RC1_OBJS) $(FW_LD)
+$(RC1_OUT)/switch-hf-bench.elf: $(RC1_OBJS) $(FW_LD)
 	$(CC) $(RC1_FLAGS) -o $@ $(RC1_OBJS) -T $(FW_LD) -Wl,--gc-sections \
-	    -Wl,--print-memory-usage -Wl,-Map=$(RC1_OUT)/switch-hf-rc1c.map -lgcc
+	    -Wl,--print-memory-usage -Wl,-Map=$(RC1_OUT)/switch-hf-bench.map -lgcc
 
-$(RC1_OUT)/switch-hf-rc1c.bin: $(RC1_OUT)/switch-hf-rc1c.elf
+$(RC1_OUT)/switch-hf-bench.bin: $(RC1_OUT)/switch-hf-bench.elf
 	$(OBJCOPY) -O binary $< $@
 
-test-rc1c:
+test-hf-bench:
 	@mkdir -p build
 	cc -std=c99 -Wall -Wextra -Werror $(SAN) -Isrc -o build/test_rc1c test/test_rc1c.c src/rc1c.c
 	./build/test_rc1c
+	cc -std=c99 -Wall -Wextra -Werror $(SAN) -DRIGIQ_RC1C_BENCH=1 -Itest/hf -Isrc \
+	    -o build/test_hf_usb test/test_hf_usb.c src/rc1c.c
+	./build/test_hf_usb

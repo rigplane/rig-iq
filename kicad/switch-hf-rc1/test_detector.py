@@ -37,7 +37,7 @@ class Detector(unittest.TestCase):
                 ('R601', 'HQ06W2F8200T5E', 'C2792801', 'R_1206_3216Metric'),
                 ('R602', '0603WAF2201T5E', 'C4190', 'R_0603_1608Metric'),
                 ('R609', '0402WGF2202TCE', 'C25768', 'R_0402_1005Metric'),
-                ('R612', '0402WGF2202TCE', 'C25768', 'R_0402_1005Metric')]:
+                ('R612', '0402WGF1802TCE', 'C25762', 'R_0402_1005Metric')]:
             p = bom[ref]
             self.assertEqual((p['MPN'], p['Part ID'], p['Footprint'].split(':')[1]),
                              (mpn, code, footprint), ref)
@@ -50,7 +50,7 @@ class Detector(unittest.TestCase):
         for ref, value, a, b in [
                 ('R601', '820R', 'FWD_HF', 'N_HF'), ('R602', '2.2k', 'N_HF', 'GND'),
                 ('C601', '100pF C0G', 'OUT_HF', 'GND'), ('R603', '100k', 'OUT_HF', 'DIV_HF'),
-                ('R612', '22k', 'DIV_HF', 'GND'), ('R609', '22k', 'ADC_HF_O', 'FB_HF'),
+                ('R612', '18k', 'DIV_HF', 'GND'), ('R609', '22k', 'ADC_HF_O', 'FB_HF'),
                 ('R610', '1k', 'FB_HF', 'GND'), ('R611', '1k', 'ADC_HF_O', 'FWD_HF_ADC'),
                 ('R701', '49.9k', '3V3D', 'V_REF'), ('R702', '1k', 'V_REF', 'GND'),
                 ('R703', '1k', 'V_REF', 'REF_HF'), ('R705', '1M', 'CMP_HF_N', 'REF_HF')]:

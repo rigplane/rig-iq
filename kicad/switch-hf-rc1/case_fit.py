@@ -13,7 +13,7 @@ import trial_lid as lid
 from trial_lid import cad, fit, require
 
 OLD = [(35,53), (65,52), (40,24.5), (58,31.5)]
-NEW = [(30,15), (64,46), (6.5,17), (55,35.5)]
+NEW = [(30,15), (64,46), (4.75,17), (55,35.5)]
 BOARD = HERE/'switch-hf-rc1.kicad_pcb'
 
 
@@ -76,11 +76,12 @@ def build(folder):
         if ref in ('J101','SW201','J301','J302','J801','J1001','D201','D702') or ref.startswith(('H','TH')):
             continue
         height = (fit.RELAY_H if ref.startswith('K') else fit.dimensions(2)[2]
-                  if ref in ('T301','T302') else 11 if ref == 'J701' else 0
+                  if ref in ('T301','T302') else 2.3 if ref == 'C121' else 11 if ref == 'J701' else 0
                   if ref == 'J201' or ref.startswith(('TP', 'FID')) else 2.0)
         gaps[ref] = s.lid_gap(part['courtyard'],height)
     print('Lid reserve mm', {ref:round(gaps[ref],3) for ref in ('K901','K1001','T301','T302','J701')})
     print('Minimum', min((g,r) for r,g in gaps.items()))
+    print('Lid interferences', {r:g for r,g in gaps.items() if g <= 0})
     require(min(gaps.values()) > 0, 'Lid clash')
     source = cad.read_step(cad.SOURCE)
     result = source

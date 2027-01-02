@@ -17,7 +17,7 @@ NS = uuid.UUID('76cb7786-7353-4440-973a-04ce4918da98')
 
 def title(text):
     return ['title_block', ['title', G.q('rig-iq Switch HF / ' + text)],
-            ['date', G.q('2027-01-02')], ['rev', G.q('RC1-C study')], ['company', G.q('rig-iq')]]
+            ['date', G.q('2027-01-02')], ['rev', G.q('RC1-D study')], ['company', G.q('rig-iq')]]
 
 
 def libraries():

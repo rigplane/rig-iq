@@ -12,7 +12,7 @@ PARTS = {p.ref: p for s in donor.SHEETS for _, group in s.groups for p in group}
 VARIANTS = {'HF': ('HF', 'switch', 'Full receive path')}
 BASE_VARIANT = 'HF'
 ROOT_NOTES = [
-    'rig-iq  /  Switch HF RC1-C   •     Engineering prototype     •     Do not fabricate',
+    'rig-iq  /  Switch HF RC1-D   •     Engineering prototype     •     Do not fabricate',
     'External SDR only. Both relays and the preamp are fitted. Optional service links use the vacant K901 lands.',
     'Hardware RF and SEND priority. K1001 shunts the internal output node with coil power removed.',
     'Keep SDR disconnected pending transient, RF power, isolation, timing and thermal qualification.',
@@ -71,8 +71,8 @@ power = Sheet('supply', 'USB-C and monitored supplies', [
 ], flags=['+5V', 'GND'])
 
 # Keep the proven compact USB and recovery pin assignments. PA3 is now an active-high arm request.
-MCU = [None, None, None, None, 'CFG_RX', 'CMP_N_MCU', 'CTL1_MCU', 'CTL2_MCU',
-       'ARM_REQ', 'FWD_HF_ADC', 'CFG_CW', None, 'GAIN_REQ', 'BIAS_REQ', 'GND',
+MCU = ['CLR_FB', 'HOLD_FB', 'RF_FB', None, 'CFG_RX', 'CMP_N_MCU', 'CTL1_MCU', 'CTL2_MCU',
+       'ARM_REQ', 'FWD_HF_ADC', 'CFG_CW', 'SEND_FB', 'GAIN_REQ', 'BIAS_REQ', 'GND',
        '3V3D', 'USB_DM', 'USB_DP', 'SWDIO', 'SWCLK']
 control = Sheet('control', 'Compact controller and recovery', [
     ('USB FS controller', [
@@ -83,6 +83,10 @@ control = Sheet('control', 'Compact controller and recovery', [
         R('R202', '1k', '3V3D', 'BOOT'),
         edit('SW201', pins={'1': 'BOOT', '2': 'USB_DP'}, spec='USB ISP strap', note=''),
     ]),
+    ('Monitor only. Keep all four MCU inputs floating, with USB PD disabled.', [
+        R('R210','1k','CLR_N','CLR_FB'), R('R211','22k','TX_HOLD_N','HOLD_FB',mpn='0402WGF2202TCE',lcsc='C25768'),
+        R('R212','1k','CMP_HF_N','RF_FB'), R('R213','1k','SEND_N','SEND_FB'),
+    ]),
     ('Configuration and power indicator', take('JP201 JP202 D201') + [R('R209','2.2k','3V3D','LED_ST_A')]),
 ], notes=['RC1 requires explicit ARM_REQ. Firmware for the original compact board cannot open the shunt.'])
 
@@ -92,11 +96,16 @@ hf = Sheet('coupler', 'Unswitched through line and sample', [
         *[edit(ref, pins={'4' if ref=='T301' else '1':'TAP_RAW'}, fp=PARTS['T302'].fp, value='FT50-43 x2 1:10', mpn='Custom HF pair A',
                note='Factory assembly. Verify polarity and finished pin gauge.') for ref in ('T301','T302')],
     ]),
-    ('Forward load and sample bleed', take('R301 R302 R303 R304 R305')),
+    ('Detector-compensated forward load and sample bleed', [
+        edit('R301',value='200R 2W',mpn='HP122WF2000T4E',lcsc='C2765767',spec='1%'),
+        *[edit(r,value='210R 1W',mpn='25121WF2100T4E',lcsc='C620871',spec='1%')
+          for r in ('R302','R303','R304')],
+        edit('R305'),
+    ]),
     ('Sample pad before the RF3 limiter', [
-        R('R806','6.8R','TAP_RAW','TAP_MID','1206',mpn='HP06W2F680KT5E',lcsc='C414930',spec='1%, 0.5 W'),
+        R('R806','8.2R','TAP_RAW','TAP_MID','1206',mpn='SR1206FR-7T8R2L',lcsc='C5925377',spec='1%, 0.75 W'),
         R('R807','390R','TAP_MID','GND','1206',mpn='1206W4F3900T5E',lcsc='C4491',spec='1%, 0.25 W'),
-        R('R808','6.8R','TAP_MID','TAP_HF','1206',mpn='HP06W2F680KT5E',lcsc='C414930',spec='1%, 0.5 W'),
+        R('R808','8.2R','TAP_MID','TAP_HF','1206',mpn='SR1206FR-7T8R2L',lcsc='C5925377',spec='1%, 0.75 W'),
     ]),
     ('Forward detection', take('R601 R602 D601 D602 C601 R603 TP601')),
     ('Forward ADC buffer, unused half is a grounded follower', [
@@ -133,6 +142,9 @@ selector = Sheet('selector', 'Receive selector and input clamps', [
         edit('U801', fp='rc1:PE42540-HF', pins={'23':'TAP_HF'}), *take('C801 C802 R801 R802')]),
     ('RF3 baseline clamp', [edit(n, pins={k:'TAP_HF' for k,v in PARTS[n].pins.items() if v=='RF3_IN'})
                            for n in ('D801','D803','D804','D805')]),
+    ('Additional RF3 clamp pairs. Verify sharing and peak currents.', [
+        edit(base,ref='D'+str(i),pins={k:'TAP_HF' for k,v in PARTS[base].pins.items() if v=='RF3_IN'})
+        for i in range(809,817) for base in ['D801' if i%2 else 'D803']]),
     ('Receive antenna input only', take('J801 R804 C803 R805 D802 D806 D807 D808')),
 ])
 
@@ -141,10 +153,13 @@ lna = Sheet('preamp', 'Relay gain selection', [
         relay('K901','GAIN_RETURN', ['BYP_LINE','RXOUT','SWB_LNA','SWA_LNA','RXOUT_RAW','BYP_LINE']),
         C('C902','10nF','SWA_LNA','IN_MATCH'), edit('U903'),
         C('C903','10nF','OUT_MATCH','SWB_LNA')]),
-    ('Stability trim. Links fitted, shunt capacitors open pending RF tests.', [
-        R('R908','0R','IN_MATCH','LNA_IN'), R('R909','0R','LNA_OUT','OUT_MATCH'),
-        C('C906','DNP','IN_MATCH',bom=False,lcsc='n/a',mpn='DNP'),
-        C('C907','DNP','OUT_MATCH',bom=False,lcsc='n/a',mpn='DNP'),
+    ('Stability trial. Verify gain and feedback beyond the HF range.', [
+        R('R908','10R','IN_MATCH','LNA_IN'), R('R909','10R','LNA_OUT','OUT_MATCH'),
+        C('C906','15pF','IN_MATCH'),
+        C('C907','15pF','OUT_MATCH'),
+    ]),
+    ('Bleed the DC blocks with K901 open', [
+        R('R910','100k','SWA_LNA','GND'), R('R911','100k','SWB_LNA','GND'),
     ]),
     ('Independent coil drive', [
         driver('Q903', 'GAIN_GATE', 'GAIN_RETURN'),
@@ -164,7 +179,9 @@ out = Sheet('output', 'External SDR only', [
         relay('K1001','RLY_COIL',['GND','FS_NODE',None,None,'FS_NODE','GND']),
         *take('D1001 D1003 D1004 D1005 C1003 R1011 J1001')]),
     ('Energize only on hardware permission. No delay capacitor on the gate.', [
-        edit('D1002'), driver('Q1001','RLY_G','RLY_COIL'), R('R1008','1k','ARMED','RLY_G'),
+        edit('D1002',lib='Device:D_Zener',value='BZT52C15S',pins={'1':'RLY_COIL','2':'GND'},
+             mpn='BZT52C15S',lcsc='C173448',note='Cathode to drain, anode to ground. Check pulse energy.'),
+        driver('Q1001','RLY_G','RLY_COIL'), R('R1008','1k','ARMED','RLY_G'),
         R('R1009','100k','RLY_G','GND'), C('C1002','100nF','+5V'), TP('TP1002','RLY_G')]),
 ], notes=['C1003 isolates bias-T DC. Check NC contact continuity on the internal side of C1003.'])
 
@@ -176,7 +193,7 @@ for ref in ['R804','R1011']:
     ALL[ref].fp = donor.FP_R['0402']
     ALL[ref].note = 'Static bleed beside the launch'
 for p in ALL.values():
-    p.tier, p.rf = ('never' if p.ref in ('C906','C907') else 'all'), ('HF',)
+    p.tier, p.rf = 'all', ('HF',)
 
 import inhibit
 import detector

@@ -58,6 +58,16 @@ def reserve_us(effective_uf=8, load_ma=1.7, vf=0.4, supply=4.38 * 0.98, fault_ma
     return max(0, start - 3.6) * effective_uf / (current + fault_ma * 1e-3)
 
 
+def output_ms(load_ma, cap_uf=80, start=3.3*.985, esr_ohms=.070, floor=3.0):
+    """RC1-D C121 only. Constant total discharge current, grade at 25 C.
+    No credit for the input rail. Include leakage and backfeed in load_ma.
+    This excludes regulator UVLO, active discharge and contact dynamics.
+    """
+    if load_ma <= 0 or cap_uf <= 0 or esr_ohms < 0 or floor <= 0:
+        raise ValueError('expected positive capacitance, current, voltage and non-negative ESR')
+    return max(0., start - floor - esr_ohms * load_ma / 1000) * cap_uf / load_ma
+
+
 def cmp_discharge(cap_pf=50, leak_ua=25):
     """CMP_N once U703 is high impedance and MCU is passive.
 
@@ -85,6 +95,9 @@ if __name__ == '__main__':
     for uf, ma, vf in ((8, 1.7, 0.40), (8, 2.2, 0.40), (8, 2.2, 0.50),
                        (4, 1.7, 0.50), (4, 2.2, 0.50), (8, 3.0, 0.50)):
         print(f'{uf} uF, {ma:.1f} mA, {vf:.2f} V -> {reserve_us(uf, ma, vf):.2f}')
+    print('RC1-D output-only C121 estimate. Do not add to input reserve.')
+    for ma in (1.9, 2.54, 4, 6, 15):
+        print(f'{ma:.2f} mA -> {output_ms(ma):.3f} ms')
     print('SEND closed / open at 3.0 V (V)', *send_levels())
     print('U703 high-Z, CMP_N asymptote (V) and fall time (us)', *cmp_discharge())
     print('Low intervals at ideal mux, using typical recognition and minimum release (us)')

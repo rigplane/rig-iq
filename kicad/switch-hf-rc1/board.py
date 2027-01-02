@@ -47,7 +47,7 @@ A.HV = {'ANT_HF','RADIO_HF'}
 A.VU_THRU = set()
 L.FENCED = A.KEEPSET = A.RF = A.HV | set('TAP_RAW TAP_MID TAP_HF FWD_HF ISO50_1 ISO50_4 RXANT_IN RXANT_SW RXOUT_RAW RXOUT BYP_LINE SWA_LNA SWB_LNA IN_MATCH OUT_MATCH LNA_IN LNA_OUT FS_NODE SDR_OUT'.split())
 A.POWER |= {'GAIN_RETURN', '3V3_SAFE', 'VIN_SAFE', 'SAFE_CHG'}
-L.TEXTS = [('rig-iq   /   HF RC1-C', 37, 1.35), ('RADIO', 8.5, 4.0), ('ANT', 70, 4.0)]
+L.TEXTS = [('rig-iq   /   HF RC1-D', 37, 1.35), ('RADIO', 8.5, 4.0), ('ANT', 70, 4.0)]
 # Dense board. Give test pads the same designator placement rules as other parts.
 K.TP.labels = lambda b: []
 K.REFS.PASSIVE = {name for name,_ in K.REFS.CLASSES} | {'probe pads'}
@@ -61,13 +61,21 @@ L.FIXED = {
     'U801':(48,36.5,0), 'R801':(50.75, 32.99, 0), 'R802':(46.75, 40.83, -90),
     'D801':(44.45,29.25,180), 'D803':(49.05,29.25,180),
     'D804':(44.45,31.3,180), 'D805':(49.05,31.3,180),
-    'R806':(49,22,0), 'R808':(49,24.65,180), 'R807':(52.85,23.2,270),
-    'R305':(49.1, 27.42, 0),
+    'R806':(39.2, 23.4, 270), 'R808':(40.35, 27.15, 0), 'R807':(41.55, 23.4, 90),
+    'R305':(51.6, 29.1, 270),
+    'D809':(44.45,27.25,180),'D810':(49.05,27.25,180),
+    'D811':(44.45,25.3,180),'D812':(49.05,25.3,180),
+    'D813':(44.45,23.34,180),'D814':(49.05,23.34,180),
+    'D815':(44.45,21.38,180),'D816':(49.05,21.38,180),
+    'R910':(54.25, 21.32, 180), 'R911':(63.87, 20.90, 90),
+    'R210':(39.12, 47.22, 180),'R211':(43.25, 41.5, 180),
+    'R212':(25.26, 42.10, 90),'R213':(25.34, 44.15, 270),
+    'C121':(12.41, 15.62, 180),
     'K901':(59,27.25,180), 'U903':(59.4,16.6,-90),
     'C902':(55.90, 20.85, 90), 'C903':(62.90, 20.85, 270),
     'L902':(64.65,17.1,180), 'L901':(68.15,17.1,180), 'R905':(72.1,17.25,180),
     'C110':(73.75,15.05,0), 'C109':(76.45,16.8,0), 'FB102':(49.995, 50.23, 90),
-    'Q901':(70.2,20.6,0), 'Q902':(65.91,19.99,0), 'C905':(74,18.95,0),
+    'Q901':(70.45, 20.6, 0), 'Q902':(66.43, 20.15, 0), 'C905':(74,18.95,0),
     'R902':(70,23.6,0), 'R903':(65.2,23.6,0), 'R904':(67.55,23.6,0),
     'K1001':(62.85,38.05,0), 'J1001':(77.3,37,0),
     'D1001':(68.65,37.15,90), 'D1003':(68.65,42.15,90),
@@ -148,7 +156,7 @@ L.FIXED.update({
     'R714': (5.5, 51.02, 180),
     'R715': (55.52, 48.48, 90),
     'R716': (58.105, 47.22, 0),
-    'R722': (34.70, 29.26, 0),
+    'R722': (36.9, 29.36, 0),
     'R723': (40.03, 34.36, 0),
     'R724': (39.93, 40.99, 0),
     'R725': (42.75, 47.25, 180),
@@ -167,7 +175,7 @@ L.FIXED.update({
     'TP703': (51.85, 38.47, 0),
     'TP704': (52.92, 40.6, 0),
     'TP705': (36.44, 34.5, 0),
-    'TP706': (40.92, 23.68, 0),
+    'TP706': (34.35, 28.985, 0),
     'TP707': (64, 53.35, 0),
     'U101': (27.10, 47.25, 270),
     'U103': (32.0, 52.0, 180),
@@ -179,16 +187,16 @@ L.FIXED.update({
     'U705': (40.50, 37, 180),
     'U706': (42.75, 43.75, 180),
     'U707': (47.5, 44.40, 90),
-    'U710': (40.23, 30.5, 0), 'C713': (41.82, 28.25, 0),
+    'U710': (40.23, 30.5, 0), 'C713': (37.1, 28.29, 0),
     'U708': (53.82, 45.32, 180), 'C711': (50.86, 45.55, 270),
     'U709': (59.0, 49.63, 0), 'C712': (62.28, 50.5, 270),
     'R728': (34.12, 34.35, 0),
     'R729': (49.79, 43.56, 90),
-    'R106': (34.5, 21.8, 0), 'D103': (37.95, 21.78, 180),
-    'C120': (41.63, 21.64, 0),
-    'U106': (44.77, 25.13, 0), 'C119': (45.6, 27.35, 180),
-    'U105': (35.65, 25.06, 180), 'C117': (38.89, 24.79, 90),
-    'C118': (32.8, 25.55, 90), 'R107': (43.69, 27.35, 0),
+    'R106': (8.86, 19.07, 90), 'D103': (8.86, 15.69, 270),
+    'C120': (15.96, 15.62, 90),
+    'U106': (19.96, 15.62, 180), 'C119': (17.48, 15.62, 90),
+    'U105': (35.7, 22.15, 180), 'C117': (34.2, 24.98, 180),
+    'C118': (32.82, 22.26, 90), 'R107': (22.48, 15.62, 90),
 })
 
 
@@ -208,15 +216,15 @@ def paths():
         add('FWD_HF',('R'+str(i),1),(x,39),w=.6)
     add('FWD_HF',(4.4,39),(6.15,39),w=.6)
     add('FWD_HF',(9.32,34.08),('R601',1))
-    add('TAP_RAW',('T302',1),(38.4,28),(44.4,22),('R806',1))
-    add('TAP_RAW',(46.4,22),('T301',4))
-    add('TAP_MID',('R806',2),('R808',1))
-    add('TAP_MID',('R806',2),(52.5875,22),('R807',1))
-    add('TAP_HF',('R808',2),(47.15,25.0375),(47.15,26.55),(46.75,26.95),(46.75,33.35))
-    add('TAP_HF',(46.75,33.35),('U801',23))
-    for a,b in ((801,803),(804,805)):
+    add('TAP_RAW',('T302',1),(34.67,28),(37.93,24.74),(37.93,23.2075),('R806',1))
+    add('TAP_RAW',('R806',1),(42.5375,18.6),('T301',4))
+    add('TAP_MID',('R806',2),('R807',1))
+    add('TAP_MID',('R806',2),(39.2,27.15),('R808',1))
+    add('TAP_HF',('R808',2),(42.1,27.15),(43.225,28.275),(46.75,28.275))
+    add('TAP_HF',(46.75,21.35),(46.75,33.35),('U801',23))
+    for a,b in ((801,803),(804,805),(809,810),(811,812),(813,814),(815,816)):
         add('TAP_HF',('D'+str(a),1),('D'+str(b),2))
-    add('TAP_HF',('R305',1),(46.75,27.42))
+    add('TAP_HF',('R305',1),(51.6,28.275),(46.75,28.275))
     add('ISO50_1',('U801',18),(49.25,32.99),('R801',1))
     add('ISO50_4',('U801',2),('R802',1))
     add('CTL2',('U705',3),(44,36.675),(44.075,36.75),('U801',29),w=.20)
@@ -226,6 +234,8 @@ def paths():
     add('BYP_LINE',('K901',7),('K901',2))
     for a, p, q in [('C902',5,1),('C903',4,3)]:
         add('SWA_LNA' if p==5 else 'SWB_LNA',('K901',p),(55.5 if p==5 else 62.5,21.85),(a,1 if p==5 else 2))
+    add('SWA_LNA',('R910',1),('C902',1),w=.2)
+    add('SWB_LNA',('R911',1),('C903',2),w=.2)
     add('IN_MATCH',('C902',2),(56.35,20.37),(56.65,20.67),(56.65,21.06),(56.95,21.36),('R908',1),('C906',1))
     add('LNA_IN',('R908',2),('U903',1))
     add('OUT_MATCH',('C903',1),(62.45,20.37),(62.15,20.67),(62.15,21.06),(61.85,21.36),('R909',2),('C907',1))
@@ -292,6 +302,50 @@ if __name__ == '__main__':
     render.render(b,root/'output'/'trial.png',[M.F],scale=15)
 
 
+def seat_reserve_branch(path):
+    """Seat an L6 branch at the geometric intersection, eliminating a grid stub."""
+    from uuid import uuid5
+    from copy import deepcopy
+    g = sch.G
+    pcb = g.parse(path.read_text())
+    def find(start,end):
+        return next((seg for seg in g.kids(pcb,'segment')
+                     if g.kid(seg,'layer')[1] == 'B.Cu' and g.kid(seg,'net')[1] == '3V3_SAFE'
+                     and tuple(map(float,g.kid(seg,'start')[1:])) == start
+                     and tuple(map(float,g.kid(seg,'end')[1:])) == end),None)
+    stub = find((128.875,126.875),(129,126.875))
+    if stub is None:
+        return
+    branch = find((122.875,120.875),(128.875,126.875))
+    trunk = find((131.875,124.125),(128.75,127.25))
+    if branch is None or trunk is None:
+        raise ValueError('Recheck 3V3_SAFE junction')
+    pcb.remove(stub)
+    tail = deepcopy(trunk)
+    g.kid(tail,'uuid')[1] = g.q(uuid5(K.NS,'reserve/junction'))
+    for obj,tag in [(trunk,'end'),(tail,'start'),(branch,'end')]:
+        g.kid(obj,tag)[1:] = ['129','127']
+    pcb.insert(pcb.index(trunk)+1,tail)
+    path.write_text(g.dump(pcb)+'\n')
+
+
+def release_metadata(path):
+    """Keep probe-only parts out of native assembly exports too."""
+    g = sch.G
+    pcb = g.parse(path.read_text())
+    if not g.kid(pcb, 'title_block'):
+        pcb.insert(pcb.index(g.kid(pcb,'layers')), [
+            'title_block', ['title', g.q('rig-iq Switch HF engineering study')],
+            ['rev',g.q('RC1-D')], ['date',g.q('2027-01-02')],
+            ['comment','1',g.q('Qualification pending - fabrication on hold')]])
+    for fp in g.kids(pcb,'footprint'):
+        if g.kid(fp,'property')[2] == 'J201':
+            attr = g.kid(fp,'attr')
+            if 'exclude_from_pos_files' not in attr:
+                attr.append('exclude_from_pos_files')
+    path.write_text(g.dump(pcb)+'\n')
+
+
 def legends(path):
     # Viewed from below: pad 1 of J701 is on the right.
     g = sch.G
@@ -321,7 +375,16 @@ def route(b):
         b.add_via('GND',x,y)
     print('Fanout defer',[(it.owner,it.num) for it in left])
     A.MAX_ROUTE_S, A.MAX_PASS, A.MAX_ROUNDS, A.MAX_REPAIR_S = 130, 32, 4, 22
-    b.failures = A.autoroute(b,left)
+    # Reuse the router's inner-layer exclusion grid. Never emit these temporary
+    # masks as copper. Keep the entire field-solver window clear on L3.
+    b.keepouts.extend(poly for _,poly in L.BRANCH_VOIDS)
+    original = L.V33_POLYS
+    L.V33_POLYS = original + [poly for _,poly in L.BRANCH_VOIDS] + [
+        [(0,6.4),(80,6.4),(80,13.6),(0,13.6)]]
+    try:
+        b.failures = A.autoroute(b,left)
+    finally:
+        L.V33_POLYS = original
     A.prune_unused(b)
     A.clear_lga(b)
     A.stitching(b)
@@ -333,7 +396,9 @@ def route(b):
     K.write_board(b,standalone=True)
     import stack6
     stack6.apply(root / (sch.NAME + '.kicad_pcb'))
+    seat_reserve_branch(root / (sch.NAME + '.kicad_pcb'))
     legends(root / (sch.NAME + '.kicad_pcb'))
+    release_metadata(root / (sch.NAME + '.kicad_pcb'))
 
 
 if __name__ == '__main__' and '--route' in sys.argv:

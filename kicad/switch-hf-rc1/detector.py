@@ -42,6 +42,6 @@ def apply(d):
     parts['U601'].datasheet = 'https://www.ti.com/lit/ds/symlink/tlv9002.pdf'
     fb = parts['R609']
     fb.value, fb.mpn, fb.lcsc = '22k', '0402WGF2202TCE', 'C25768'
-    divider = d.R('R612', fb.value, 'DIV_HF', 'GND', mpn=fb.mpn, lcsc=fb.lcsc, rf=('HF',))
+    divider = d.R('R612', '18k', 'DIV_HF', 'GND', mpn='0402WGF1802TCE', lcsc='C25762', rf=('HF',))
     group = next(g for _, g in d.hf.groups if parts['R603'] in g)
     group.insert(group.index(parts['R603']) + 1, divider)

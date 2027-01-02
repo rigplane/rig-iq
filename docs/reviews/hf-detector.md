@@ -1,5 +1,7 @@
 # HF forward detector and unpowered inputs
 
+**Historical calculation.** See the [revised board review](hf-rc1d.md) and [latest assembly](../../kicad/switch-hf-rc1/README.md) before using these values.
+
 [EST] The independent-source stress values below describe the previous screen. Use the [coupled study](../../sim/switch_hf_rc1/coupled.md) for loading and dissipation. R601 is now 820 Ω, 0.5 W in 1206.
 
 **Lab candidate. Keep the SDR disconnected.** [SIM] At 25 °C this circuit detects a sustained 0.5 W carrier at all three test frequencies. At −20 °C it misses that level at 54 MHz. Require advance SEND and protected receiver-port measurements. The transmitter can deliver significant energy before the detector trips, or stay below threshold indefinitely.
