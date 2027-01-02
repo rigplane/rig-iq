@@ -8,6 +8,8 @@ Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact refere
 
 [EST] Retain the [U801 PE42540G-Z reference](../../kicad/rig-iq-rev07/output/bom-HF.csv) for the initial hardware comparison. Keep the terminated isolation state, hardware TX priority and supply-loss protection in scope. The [corrected clamp study](../../sim/vu/skyworks/RESULTS.md) and [protection review](../reviews/2027-01-01-switch-hf-rc1-protection.md) leave the final RF3 clamp population and powered and unpowered qualification open.
 
+[EST] Compare the [two-stage HF limiter fixture](../../sim/switch_hf_rc1/limiter/LIMITER.md) with the original BAT15 control. Keep RF3, RXANT and receiver-jack protection decisions separate. Validate RX loss and intermodulation before changing the RF3 population.
+
 ## Factory-built magnetic pair · interface A
 
 Supply two complete, individually marked through-hole assemblies as one traceable pair. Each includes its core stack, magnet wire, formed RG-316 coaxial turn, insulated shield pigtail and solderable ends. Ship on a pin gauge or protective carrier. Installation consists of inserting, securing, soldering and inspecting the part. Winding, coax preparation, correcting polarity and forming leads at board assembly are excluded.

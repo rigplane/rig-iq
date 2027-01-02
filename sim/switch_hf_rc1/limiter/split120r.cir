@@ -1,0 +1,32 @@
+* RF3 split120r
+Rs src port 50
+.temp 25
+.options tnom=25
+Lga ga 0 0.15n
+.model da0 D(IS=3e-07 N=1.1 RS=2.45 CJO=9.0p VJ=0.38 M=0.5 EG=.69 XTI=2)
+La0p port a0p 1.5n
+Da0p a0p ga da0
+La0m port a0m 1.5n
+Da0m ga a0m da0
+.model da1 D(IS=3e-07 N=1.1 RS=2.45 CJO=9.0p VJ=0.38 M=0.5 EG=.69 XTI=2)
+La1p port a1p 1.5n
+Da1p a1p ga da1
+La1m port a1m 1.5n
+Da1m ga a1m da1
+Lmid port mid 120.0n
+Rloss mid pad 1
+R1 pad b 1.5
+Lgb gb 0 0.3n
+.model db0 D(IS=3e-07 N=1.1 RS=2.45 CJO=9.0p VJ=0.38 M=0.5 EG=.69 XTI=2)
+Lb0p b b0p 1.5n
+Db0p b0p gb db0
+Lb0m b b0m 1.5n
+Db0m gb b0m db0
+Rl b 0 50
+.options reltol=1e-5 abstol=1e-12 vntol=1e-9 itl4=120
+* Test fixture only. Thevenin source with +30 dBm available at 1.8 MHz.
+Vs src 0 SIN(0 20 1.8meg)
+.tran 1n 12u 0 1n
+.meas tran vout_rms RMS v(b) FROM=5u TO=10u
+.meas tran out_dbm PARAM='10*log10(vout_rms*vout_rms*20)'
+.end
