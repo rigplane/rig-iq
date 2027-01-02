@@ -199,6 +199,14 @@
         "pattern": "TAP_HF"
       },
       {
+        "netclass": "RF",
+        "pattern": "/coupler/TAP_MID"
+      },
+      {
+        "netclass": "RF",
+        "pattern": "/coupler/TAP_RAW"
+      },
+      {
         "netclass": "USB",
         "pattern": "USB_DP"
       },

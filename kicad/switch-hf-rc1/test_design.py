@@ -23,7 +23,7 @@ class Design(unittest.TestCase):
             self.assertEqual(set(p.pins), {pad[1] for pad in pads},ref)
             for pad in pads:
                 self.assertEqual(p.pins[pad[1]], net(pad), (ref,pad[1]))
-        self.assertEqual(sum(len(p.pins) for p in D.ALL.values()),497)
+        self.assertEqual(sum(len(p.pins) for p in D.ALL.values()),503)
 
     def test_compact_interfaces(self):
         a,b = fit.footprints(fit.PCB),fit.footprints(BOARD)
@@ -41,7 +41,7 @@ class Design(unittest.TestCase):
         rows = list(placements(self.root,self.fp))
         with (D.HERE/'placement.csv').open() as f:
             self.assertEqual(list(csv.reader(f))[1:],[list(map(str,row)) for row in rows])
-        self.assertEqual(len(rows),159)
+        self.assertEqual(len(rows),162)
         self.assertEqual({row[0] for row in rows if row[1]!='SMT'}, {'T301','T302','J701'})
         self.assertFalse({'C906','C907'} & {r[0] for r in rows})
         self.assertTrue(all(row[5]=='F.Cu' for row in rows))
@@ -53,7 +53,10 @@ class Design(unittest.TestCase):
         self.assertEqual({r for r in D.ALL if r.startswith('K')},{'K901','K1001'})
         for ref in ('K901','K1001'):
             self.assertEqual(fit.pad_map(BOARD,ref),fit.pad_map(fit.DONOR,'K1001'))
-        for ref,names in [('K901','+5V BYP_LINE RXOUT SWB_LNA SWA_LNA RXOUT_RAW BYP_LINE GAIN_RETURN'),
+        for ref,names in [('T301','RADIO_HF ANT_HF GND TAP_RAW GND'),
+                          ('T302','TAP_RAW FWD_HF RADIO_HF GND GND'),
+                          ('R806','TAP_RAW TAP_MID'),('R807','TAP_MID GND'),('R808','TAP_MID TAP_HF'),
+                          ('K901','+5V BYP_LINE RXOUT SWB_LNA SWA_LNA RXOUT_RAW BYP_LINE GAIN_RETURN'),
                           ('K1001','+5V GND FS_NODE - - FS_NODE GND RLY_COIL'),
                           ('R1006','RXOUT FS_NODE'),('C1003','FS_NODE SDR_OUT'),
                           ('U903','LNA_IN GND LNA_OUT GND'),('C902','SWA_LNA IN_MATCH'),
@@ -72,6 +75,26 @@ class Design(unittest.TestCase):
             self.assertEqual(self.n['U801',pin],expect)
         for ref in ('R725','R726','R727'):
             self.assertEqual(self.n[ref,2],'GND')
+
+    def test_rc1c_parts(self):
+        for ref, value, code in [('R806','6.8R','C414930'),('R808','6.8R','C414930'),
+                                 ('R807','390R','C4491'),('R601','820R','C2792801'),
+                                 ('C902','10nF','C15195'),('C903','10nF','C15195')]:
+            part = D.ALL[ref]
+            self.assertEqual((part.value,part.lcsc), (value,code), ref)
+            if ref[0]=='R':
+                self.assertIn('1206',self.fp[ref][1])
+        self.assertEqual({(ref,p) for (ref,p),n in self.n.items() if n=='TAP_RAW'},
+                         {('T301',4),('T302',1),('R806',1)})
+        for ref in ('D801','D803','D804','D805'):
+            self.assertEqual({self.n[ref,1], self.n[ref,2]}, {'TAP_HF','GND'})
+
+    def test_user_legends(self):
+        labels = {g[1]:g for g in kids(self.root,'gr_text') if kid(g,'layer')[1]=='B.SilkS'}
+        for title in ('SDR','RX ANT','NO TX','1','GND','SEND','DRY CONTACT'):
+            self.assertIn('mirror',kid(kid(labels[title],'effects'),'justify'))
+        for name,x in [('1',158.5),('GND',161.04)]:
+            self.assertAlmostEqual(number(labels[name],'at')[0],x)
 
     def test_static_priority(self):
         check_priority(self, self.n)
@@ -111,7 +134,7 @@ class Design(unittest.TestCase):
                 self.assertFalse(156.6<x<162.2 and 114.2<y<119.0, (x,y))
 
     def test_rf_tracks(self):
-        keys = set('ANT_HF RADIO_HF TAP_HF FWD_HF RXOUT_RAW BYP_LINE SWA_LNA IN_MATCH LNA_IN LNA_OUT OUT_MATCH SWB_LNA RXOUT FS_NODE SDR_OUT RXANT_SW RXANT_IN'.split())
+        keys = set('ANT_HF RADIO_HF TAP_RAW TAP_MID TAP_HF FWD_HF RXOUT_RAW BYP_LINE SWA_LNA IN_MATCH LNA_IN LNA_OUT OUT_MATCH SWB_LNA RXOUT FS_NODE SDR_OUT RXANT_SW RXANT_IN'.split())
         self.assertFalse({net(v) for v in kids(self.root,'via')} & keys)
         tracks = [seg for seg in kids(self.root,'segment') if net(seg) in keys]
         self.assertEqual(keys,{net(seg) for seg in tracks})

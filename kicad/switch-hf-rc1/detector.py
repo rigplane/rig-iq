@@ -33,7 +33,8 @@ def apply(d):
     cmp.spec, cmp.note = '', 'DCK push-pull. Check inhibit delay at minimum overdrive.'
 
     series, shunt = parts['R601'], parts['R602']
-    series.value, series.mpn, series.lcsc = '820R', '0603WAF8200T5E', 'C23253'
+    series.value, series.mpn, series.lcsc = '820R', 'HQ06W2F8200T5E', 'C2792801'
+    series.fp, series.spec = d.donor.FP_R['1206'], '1%, 0.5 W'
     shunt.value, shunt.mpn, shunt.lcsc = '2.2k', '0603WAF2201T5E', 'C4190'
     # The passive detector can still drive OUT_HF with 3V3D at zero.
     # Divide before U601 only, keeping full detector swing at U701.

@@ -45,9 +45,9 @@ L.GATES = [('under RX antenna', 52.2, 41, 64.5, 49.5),
            ('to output and relay coils', 55.2, 30, 71, 41)]
 A.HV = {'ANT_HF','RADIO_HF'}
 A.VU_THRU = set()
-L.FENCED = A.KEEPSET = A.RF = A.HV | set('TAP_HF FWD_HF ISO50_1 ISO50_4 RXANT_IN RXANT_SW RXOUT_RAW RXOUT BYP_LINE SWA_LNA SWB_LNA IN_MATCH OUT_MATCH LNA_IN LNA_OUT FS_NODE SDR_OUT'.split())
+L.FENCED = A.KEEPSET = A.RF = A.HV | set('TAP_RAW TAP_MID TAP_HF FWD_HF ISO50_1 ISO50_4 RXANT_IN RXANT_SW RXOUT_RAW RXOUT BYP_LINE SWA_LNA SWB_LNA IN_MATCH OUT_MATCH LNA_IN LNA_OUT FS_NODE SDR_OUT'.split())
 A.POWER |= {'GAIN_RETURN', '3V3_SAFE', 'VIN_SAFE', 'SAFE_CHG'}
-L.TEXTS = [('rig-iq   /   HF RC1-B', 37, 1.35), ('RADIO', 8.5, 4.0), ('ANT', 70, 4.0)]
+L.TEXTS = [('rig-iq   /   HF RC1-C', 37, 1.35), ('RADIO', 8.5, 4.0), ('ANT', 70, 4.0)]
 # Dense board. Give test pads the same designator placement rules as other parts.
 K.TP.labels = lambda b: []
 K.REFS.PASSIVE = {name for name,_ in K.REFS.CLASSES} | {'probe pads'}
@@ -61,7 +61,8 @@ L.FIXED = {
     'U801':(48,36.5,0), 'R801':(50.75, 32.99, 0), 'R802':(46.75, 40.83, -90),
     'D801':(44.45,29.25,180), 'D803':(49.05,29.25,180),
     'D804':(44.45,31.3,180), 'D805':(49.05,31.3,180),
-    'R305':(44.45,27.5,180),
+    'R806':(49,22,0), 'R808':(49,24.65,180), 'R807':(52.85,23.2,270),
+    'R305':(49.1, 27.42, 0),
     'K901':(59,27.25,180), 'U903':(59.4,16.6,-90),
     'C902':(55.90, 20.85, 90), 'C903':(62.90, 20.85, 270),
     'L902':(64.65,17.1,180), 'L901':(68.15,17.1,180), 'R905':(72.1,17.25,180),
@@ -90,7 +91,7 @@ L.FIXED.update({
     'C116': (27.0, 53.0, 0),
     'C203': (29.57, 46.12, 90),
     'C601': (13.25, 38.0, 90),
-    'C603': (16.75, 42.5, 0),
+    'C603': (16.79, 42.3, 0),
     'C604': (22.5, 37.75, 90),
     'C701': (25.75, 36.75, 180),
     'C702': (25.0, 38.0, 0),
@@ -108,8 +109,8 @@ L.FIXED.update({
     'C901': (64.75, 31.75, 0),
     'D1002': (70.25, 29.25, 270),
     'D101': (24.68, 51.78, 90),
-    'D601': (10.25, 42.5, 270),
-    'D602': (12.75, 39.75, 180),
+    'D601': (10.30, 42.45, 270),
+    'D602': (13.01, 39.82, 180),
     'D703': (52.75, 48.93, 180),
     'D901': (67.0, 26.25, 0),
     'F101': (21.5, 50.5, 270),
@@ -128,9 +129,9 @@ L.FIXED.update({
     'R105': (29.0, 53.0, 0),
     'R202': (38.94, 49.7, 270),
     'R209': (5.25, 53.0, 180),
-    'R601': (9.75, 39.5, 0),
-    'R602': (11.0, 37.75, 0),
-    'R612': (11.345, 36.5, 0),
+    'R601': (9.32, 38.15, 270),
+    'R602': (11.27, 37.50, 90),
+    'R612': (16.79, 43.47, 0),
     'R603': (13.0, 41.25, 180),
     'R609': (13.25, 36.25, 180),
     'R610': (18.75, 42.5, 0),
@@ -166,7 +167,7 @@ L.FIXED.update({
     'TP703': (51.85, 38.47, 0),
     'TP704': (52.92, 40.6, 0),
     'TP705': (36.44, 34.5, 0),
-    'TP706': (40.94, 25.43, 0),
+    'TP706': (40.92, 23.68, 0),
     'TP707': (64, 53.35, 0),
     'U101': (27.10, 47.25, 270),
     'U103': (32.0, 52.0, 180),
@@ -184,10 +185,10 @@ L.FIXED.update({
     'R728': (34.12, 34.35, 0),
     'R729': (49.79, 43.56, 90),
     'R106': (34.5, 21.8, 0), 'D103': (37.95, 21.78, 180),
-    'C120': (41.60, 23.40, 0),
-    'U106': (49.16, 24.30, 0), 'C119': (51.8, 24.46, 90),
+    'C120': (41.63, 21.64, 0),
+    'U106': (44.77, 25.13, 0), 'C119': (45.6, 27.35, 180),
     'U105': (35.65, 25.06, 180), 'C117': (38.89, 24.79, 90),
-    'C118': (32.8, 25.55, 90), 'R107': (40.8, 21.63, 0),
+    'C118': (32.8, 25.55, 90), 'R107': (43.69, 27.35, 0),
 })
 
 
@@ -201,18 +202,21 @@ def paths():
         add(net,(x+direction,10),(x+2*direction,10),w=1.8)
         add(net,(x+2*direction,10),('T301',num),w=2)
     add('RADIO_HF',(26.8,10),('T302',3),w=2)
-    add('FWD_HF',('T302',2),(11.5,32.5),(5,39),(2.1,39),w=.6)
+    add('FWD_HF',('T302',2),(11.5,32.5),(10.9,32.5),(4.4,39),(2.1,39),w=.6)
     for i in (301,302,303,304):
         x = 2.1 if i%2 else 6.15
         add('FWD_HF',('R'+str(i),1),(x,39),w=.6)
-    add('FWD_HF',(5,39),(6.15,39),w=.6)
-    add('FWD_HF',(6.15,39),(7.8,39),(8.3,39.5),('R601',1))
-    add('TAP_HF',('T302',1),(39.8,28),('T301',4))
-    add('TAP_HF',(46.75,21.467),(46.75,33.35))
+    add('FWD_HF',(4.4,39),(6.15,39),w=.6)
+    add('FWD_HF',(9.32,34.08),('R601',1))
+    add('TAP_RAW',('T302',1),(38.4,28),(44.4,22),('R806',1))
+    add('TAP_RAW',(46.4,22),('T301',4))
+    add('TAP_MID',('R806',2),('R808',1))
+    add('TAP_MID',('R806',2),(52.5875,22),('R807',1))
+    add('TAP_HF',('R808',2),(47.15,25.0375),(47.15,26.55),(46.75,26.95),(46.75,33.35))
     add('TAP_HF',(46.75,33.35),('U801',23))
     for a,b in ((801,803),(804,805)):
         add('TAP_HF',('D'+str(a),1),('D'+str(b),2))
-    add('TAP_HF',('R305',1),(46.75,27.5))
+    add('TAP_HF',('R305',1),(46.75,27.42))
     add('ISO50_1',('U801',18),(49.25,32.99),('R801',1))
     add('ISO50_4',('U801',2),('R802',1))
     add('CTL2',('U705',3),(44,36.675),(44.075,36.75),('U801',29),w=.20)
@@ -245,6 +249,12 @@ def paths():
     for a,b in ((802,806),(807,808)):
         add('RXANT_SW',('D'+str(a),1),('D'+str(b),2))
     add('RXANT_SW',('R805',1),(65.6,50))
+    # Keep the detector envelope on the top layer through the amplifier pin gaps.
+    add('OUT_HF',('D602',1),(14.16,40.27),(21.5,40.27),(21.88,40.65),
+        (23.5,40.65),('TP601',1),w=.2)
+    add('OUT_HF',(23.5,40.65),(23.5,40.0125),('U701',4),w=.2)
+    add('OUT_HF',('D602',1),(13.25,39.36),('C601',1),w=.2)
+    add('OUT_HF',('D602',1),(13.51,40.02),('R603',1),w=.2)
     # Avoid a long loop between the two sides of each reversible USB contact.
     add('USB_DP',('J101','A6'),(13.75,47.25),(14.75,47.25),('J101','B6'),w=.2)
     add('USB_DP',(14.75,47.25),(14.95,47.05),('D102',6),('D102',1),w=.2)
@@ -282,6 +292,21 @@ if __name__ == '__main__':
     render.render(b,root/'output'/'trial.png',[M.F],scale=15)
 
 
+def legends(path):
+    # Viewed from below: pad 1 of J701 is on the right.
+    g = sch.G
+    pcb = g.parse(path.read_text())
+    for title, x, y, h in [
+            ('SDR', 71.0, 37, 1.2), ('RX ANT', 69.5, 49.25, 1.0),
+            ('NO TX', 69.5, 51, 1.0), ('1', 58.5, 51.28, .9),
+            ('GND', 61.04, 51.28, .85), ('SEND', 59.77, 49.5, 1.1),
+            ('DRY CONTACT', 59.77, 47.65, .95)]:
+        text = K.board_text(title, x, y, 'B.SilkS', h)
+        text[-1].append(['justify', 'mirror'])
+        pcb.append(text)
+    path.write_text(g.dump(pcb) + '\n')
+
+
 def route(b):
     # Keep the upper layer free of automatic routes through the RF amplifier
     # and the exposed underside of the USB shell. Hand escapes are already in place.
@@ -308,6 +333,7 @@ def route(b):
     K.write_board(b,standalone=True)
     import stack6
     stack6.apply(root / (sch.NAME + '.kicad_pcb'))
+    legends(root / (sch.NAME + '.kicad_pcb'))
 
 
 if __name__ == '__main__' and '--route' in sys.argv:

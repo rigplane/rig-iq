@@ -7,7 +7,7 @@
 	(title_block
 		(title "rig-iq Switch HF / Compact controller and recovery")
 		(date "2027-01-02")
-		(rev "RC1-B study")
+		(rev "RC1-C study")
 		(company "rig-iq")
 	)
 	(lib_symbols

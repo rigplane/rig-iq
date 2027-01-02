@@ -1,5 +1,7 @@
 # rig-iq Switch HF RC1 · hardware inhibit
 
+[EST] The following is the RC1-B design analysis. Recheck duration, rail collapse and contacts with the [bench firmware](../../firmware/RC1C.md) and the [current board](../../kicad/switch-hf-rc1/README.md).
+
 **Engineering review. Keep fabrication, high-power tests and SDR connection on hold.** The [circuit changes](../../kicad/switch-hf-rc1/inhibit.py) address input slew, stale permission, pulse extension and short-term power loss. The open checks below concern the physical board, including the very first RF transient. No protection or power rating follows from these calculations.
 
 ## Permission and timing

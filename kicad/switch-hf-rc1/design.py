@@ -12,7 +12,7 @@ PARTS = {p.ref: p for s in donor.SHEETS for _, group in s.groups for p in group}
 VARIANTS = {'HF': ('HF', 'switch', 'Full receive path')}
 BASE_VARIANT = 'HF'
 ROOT_NOTES = [
-    'rig-iq  /  Switch HF RC1-B   •     Engineering prototype     •     Do not fabricate',
+    'rig-iq  /  Switch HF RC1-C   •     Engineering prototype     •     Do not fabricate',
     'External SDR only. Both relays and the preamp are fitted. Optional service links use the vacant K901 lands.',
     'Hardware RF and SEND priority. K1001 shunts the internal output node with coil power removed.',
     'Keep SDR disconnected pending transient, RF power, isolation, timing and thermal qualification.',
@@ -89,10 +89,15 @@ control = Sheet('control', 'Compact controller and recovery', [
 hf = Sheet('coupler', 'Unswitched through line and sample', [
     ('Fixed header assemblies, five leads each', [
         edit('J301', pins={'1': 'ANT_HF'}), edit('J302'),
-        *[edit(ref, fp=PARTS['T302'].fp, value='FT50-43 x2 1:10', mpn='Custom HF pair A',
+        *[edit(ref, pins={'4' if ref=='T301' else '1':'TAP_RAW'}, fp=PARTS['T302'].fp, value='FT50-43 x2 1:10', mpn='Custom HF pair A',
                note='Factory assembly. Verify polarity and finished pin gauge.') for ref in ('T301','T302')],
     ]),
     ('Forward load and sample bleed', take('R301 R302 R303 R304 R305')),
+    ('Sample pad before the RF3 limiter', [
+        R('R806','6.8R','TAP_RAW','TAP_MID','1206',mpn='HP06W2F680KT5E',lcsc='C414930',spec='1%, 0.5 W'),
+        R('R807','390R','TAP_MID','GND','1206',mpn='1206W4F3900T5E',lcsc='C4491',spec='1%, 0.25 W'),
+        R('R808','6.8R','TAP_MID','TAP_HF','1206',mpn='HP06W2F680KT5E',lcsc='C414930',spec='1%, 0.5 W'),
+    ]),
     ('Forward detection', take('R601 R602 D601 D602 C601 R603 TP601')),
     ('Forward ADC buffer, unused half is a grounded follower', [
         edit('U601', pins={'5':'GND','6':'SPARE_FB','7':'SPARE_FB'}),
@@ -134,8 +139,8 @@ selector = Sheet('selector', 'Receive selector and input clamps', [
 lna = Sheet('preamp', 'Relay gain selection', [
     ('NC route through K901.7 and K901.2. Both NO contacts face U903.', [
         relay('K901','GAIN_RETURN', ['BYP_LINE','RXOUT','SWB_LNA','SWA_LNA','RXOUT_RAW','BYP_LINE']),
-        C('C902','100nF','SWA_LNA','IN_MATCH'), edit('U903'),
-        C('C903','100nF','OUT_MATCH','SWB_LNA')]),
+        C('C902','10nF','SWA_LNA','IN_MATCH'), edit('U903'),
+        C('C903','10nF','OUT_MATCH','SWB_LNA')]),
     ('Stability trim. Links fitted, shunt capacitors open pending RF tests.', [
         R('R908','0R','IN_MATCH','LNA_IN'), R('R909','0R','LNA_OUT','OUT_MATCH'),
         C('C906','DNP','IN_MATCH',bom=False,lcsc='n/a',mpn='DNP'),

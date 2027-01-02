@@ -36,7 +36,13 @@
 #define FUSB_USB_PID 0x0001
 #define FUSB_USB_REV 0x0002 /* bcdDevice */
 #define FUSB_STR_MANUFACTURER u"rig-iq project"
+#ifdef RIGIQ_RC1C_BENCH
+#define FUSB_STR_PRODUCT u"rig-iq Switch HF RC1-C bench"
+#define RIGIQ_USB_MAX_POWER 0xFA /* request 500 mA configured, verify actual load */
+#else
 #define FUSB_STR_PRODUCT u"rig-iq"
+#define RIGIQ_USB_MAX_POWER 0x32 /* 100 mA */
+#endif
 
 /* Serial number string: the 96-bit chip UID as 24 hex digits, filled in at
  * run time by usb_cdc_init() (defined in usb_cdc.c). */
@@ -72,7 +78,7 @@ static const USB_CFG_UNUSED uint8_t config_descriptor[] = {
     0x01,                   /* bConfigurationValue */
     0x00,                   /* iConfiguration */
     0x80,                   /* bmAttributes: bus powered */
-    0x32,                   /* bMaxPower: 100 mA */
+    RIGIQ_USB_MAX_POWER,    /* bMaxPower in 2 mA units */
 
     /* Interface 0: CDC communication class, ACM, 1 endpoint */
     0x09, 0x04, 0x00, 0x00, 0x01, 0x02, 0x02, 0x01, 0x00,

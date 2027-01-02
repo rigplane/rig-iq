@@ -4,14 +4,16 @@
 
 Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact reference. The [rev 0.7 design](../../kicad/tools/rev07_design.py) contributes circuit candidates. The [separate routed HF prototype](../../kicad/switch-hf-rc1/README.md) now includes the schematic, board, assembly maps and verification results. No power rating is claimed.
 
-## RC1-B acceptance
+## RC1-C acceptance
 
 [EST] Review the [power and timing envelope](../reviews/hf-inhibit.md), [detector corners](../reviews/hf-detector.md) and [return geometry](../reviews/hf-stack6.md) together. Keep the following open until independently checked.
 
 - [EST] Confirm the stack, U801 via fill, stencil, transformer pin map, contact polarity, SEND access and lid clearance. Resolve any incompatible component before board release.
 - [EST] Check all three rails, a stuck-high ARM request, power cycling with SEND asserted, short bursts and bias sequencing using protected instrumentation. Check for both late inhibit and premature release. Characterize USB attachment with both reservoir capacitors fitted.
-- [EST] Verify the firmware request order CTL1 then CTL2 on terminated ports first. Use 10 for the tap and 01 for RX ANT. Verify the physical path at low level before any increase. The prior firmware is outside this revision.
+- [EST] Verify the firmware request order CTL1 then CTL2 on terminated ports first. Use 10 for the tap and 01 for RX ANT. Verify the physical path at low level before any increase. Use the [separate bench target](../../firmware/RC1C.md) only after USB interruption tests.
 - [EST] Demonstrate gain stability, input and output limits, cold sensitivity and the worst transient at the receiver jack, including SSB gaps, partial power and full supply loss. Define the receiving equipment limit before judging exposure. Keep real receivers disconnected.
+
+[EST] Preserve the working [single-core reference](../bringup-rev06.md) intact. Repeat A/B with the same calibration and explicitly identify any added output diodes. Separate the bare pair test from the installed receiver path. Pin 4 of T301 and pin 1 of T302 join at TAP_RAW, before R806 and R808. R807 shunts their midpoint. The four RF3 diodes are at TAP_HF after the pad. Verify the [coupled model](../../sim/switch_hf_rc1/coupled.md) at both ports.
 
 ## RF switch reference
 
@@ -43,8 +45,8 @@ Supply two complete, individually marked through-hole assemblies as one traceabl
 
 | Position | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| T1 / T301, current | RADIO_HF | ANT_HF | GND | TAP_HF | GND |
-| T2 / T302, voltage | TAP_HF | FWD_HF | RADIO_HF | GND | GND |
+| T1 / T301, current | RADIO_HF | ANT_HF | GND | TAP_RAW | GND |
+| T2 / T302, voltage | TAP_RAW | FWD_HF | RADIO_HF | GND | GND |
 
 [EST] Try **two identical double-stack assemblies** first. One controlled part drawing would cover both positions. Compare with a single-stack T1 plus a double-stack T2 as a separate candidate. The latter follows the rev 0.7 generator. The former follows P2 of the [design plan](../rev07-dual-band-plan.md). Neither is a drop-in change on the old PCB. Compare using a fixture with correctly routed, characterized pin patterns. Keep the original single/single board as the measured control. Avoid loose flying leads in the RF comparison.
 

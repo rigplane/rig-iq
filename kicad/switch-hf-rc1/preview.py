@@ -5,7 +5,7 @@ ink, muted, white = '#112e38','#42606a','#f8fcfb'
 orange, mint, blue, gold = '#ffac51','#69ebcc','#8dbdff','#ffe581'
 root, parts = boardside()
 svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1344" height="1344" viewBox="-16 -22 112 112">',
-       '<title>rig-iq Switch HF RC1-B, front copper and selected component references</title>',
+       '<title>rig-iq Switch HF RC1-C, front copper and selected component references</title>',
        '<g font-family="Arial, Helvetica, sans-serif">']
 add = svg.append
 
@@ -29,13 +29,13 @@ def color(n):
         return blue
     if n in ('SWA_LNA','SWB_LNA','IN_MATCH','OUT_MATCH','LNA_IN','LNA_OUT'):
         return gold
-    if n in ('TAP_HF','RXOUT_RAW','RXOUT','BYP_LINE','FS_NODE','SDR_OUT'):
+    if n in ('TAP_RAW','TAP_MID','TAP_HF','RXOUT_RAW','RXOUT','BYP_LINE','FS_NODE','SDR_OUT'):
         return mint
     return None
 
 
 rect(-16,-15,112,98,0,'#f1f5f3')
-label(-12,-10,'rig-iq   /   SWITCH HF                                       RC1-B   •     COMPONENT SIDE',1.55,muted,'start')
+label(-12,-10,'rig-iq   /   SWITCH HF                                       RC1-C   •     COMPONENT SIDE',1.55,muted,'start')
 label(-12,-4.2,'Receive path and protection',3.72,ink,'start',700)
 label(92,-4.3,'80 × 56 mm   /   6 layers',1.82,muted,'end')
 rect(0,0,80,56,.12,ink)

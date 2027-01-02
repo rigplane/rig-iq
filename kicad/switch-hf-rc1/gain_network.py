@@ -40,7 +40,7 @@ quit
 
 
 if __name__ == '__main__':
-    for label,c,l,r in [('Original','1n','1u',.001), ('HF trial','100n','22u',2.4),
-                        ('Reduced L and C','50n','11u',3.12)]:
+    for label,c,l,r in [('Original','1n','1u',.001), ('RC1-B','100n','22u',2.4), ('RC1-C','10n','22u',2.4),
+                        ('Reduced L and C','5n','11u',3.12)]:
         data = run(c,l,r)
         print(label, 'dB', {f: round(data[f],3) for f in (1.8,3.6,7.2,14.4,28.8,54)})
