@@ -1,15 +1,17 @@
 # Skyworks / Infineon replacements for the HSMS-285x/286x positions (rig-iq rev 0.7)
 
 Scope: re-run of the VU/HF detector, the RF3 clamp and the fail-safe SDR-port clamp with SMS7630, SMS7621, BAT15 and BAT62 in place of HSMS-2850/2860/286x.
-Everything is **simulation (ngspice 42 transient/AC, packages included) plus datasheet numbers**. Nothing was measured. No git actions. Prior study: `../RESULTS.md`; circuits: `../../../../review/main/docs/spec/rev07-main-schematic-spec.md` sections 7, 9.3, 10.
+[SIM] The 2027-01-01 refresh uses ngspice 47 for transient and AC analysis, including estimated package parasitics. The earlier run used ngspice 42. See the [previous study](../RESULTS.md) and [rev 0.7 specification](../../../docs/spec/rev07-main-schematic-spec.md). No hardware was measured in this study.
+
+**Correction [SIM]**. Parallel diode currents and pair dissipation in the original report were low by the number of parallel pairs. The source and load waveforms were independent of that reporting error. Section 4 and T7 replace the original stress estimates. T10 extends the HF checks to the separate [architecture target](../../../docs/architecture.md). No continuous-power or receiver protection rating is established.
 
 ## 0. Summary
 
-| Position (spec ref) | Was | Recommended | LCSC | Package / wiring | Value change |
+| Position (spec ref) | Was | Candidate | LCSC | Package / wiring | Value change |
 |---|---|---|---|---|---|
 | Detector rectifier D_HF1, D_VU1 (7.4) | HSMS-2850 | **SMS7630-079LF** (single, SC-79) or **SMS7630-005LF** (series pair, one junction used) | C4468530 / C2936884 | SC-79: anode at N, cathode to OUT. SOT-23 -005LF: pin 1 (anode) to N, pin 3 (centre) to OUT, pin 2 not connected | none with the SMS7621 clamp below: R_S 2.2 k, HF R2 510 ohm, V_REF 64.8 mV give VU trip 0.52 / 0.43 / 0.44 W (144 / 430 / 450) and HF 0.50 W |
 | Detector clamp D_HC1+D_HC2, D_VC1+D_VC2 (7.4) | HSMS-2860 pair | **SMS7621-005LF** | C74287 | SOT-23 series pair, **pins 1 and 2 tied together = antiparallel pair** between that node and pin 3: pin 1+2 to N, pin 3 to GND | none (see above). Do **not** use SMS7630 here (see 3.2) |
-| RF3 clamp D_RF3A/B (9.3) | HSMS-286x antiparallel | **2 antiparallel pairs of BAT15-03W** (4 x SOD-323, all in parallel from RF3_IN to GND) | C5310874 (BAT15-03W E6327) | SOD-323 singles, two in each antiparallel pair | none; output at +29 dBm in: +10.2 ... +12.8 dBm (nominal), +13.0 ... +14.5 dBm with max-VF BAT15 (limit +20) |
+| RF3 clamp D_RF3A/B (9.3) | HSMS-286x antiparallel | **2 antiparallel pairs of BAT15-03W** (4 x SOD-323, all in parallel from RF3_IN to GND) | C5310874 (BAT15-03W E6327) | SOD-323 singles, two in each antiparallel pair | none; output at +29 dBm in: +10.2 ... +12.8 dBm (nominal), +13.0 ... +14.5 dBm in the high-VF sensitivity case (port screen only) |
 | Fail-safe clamp D_FS1/D_FS2 (10.1) | HSMS-286x antiparallel | same as RF3 clamp (2 antiparallel BAT15-03W pairs); alternative **3 x SMS7621-005LF** (each wired as above) | C5310874 / C74287 | as above | none; SDR-port level with the relay closed (unpowered) at 450 MHz/+27.5 dBm: +10.6 dBm (BAT15) / +12.8 dBm (SMS7621) vs +15.0 dBm for the HSMS pair |
 | Rejected | | SMS7630 as clamp (+21.3 dBm out, fails), SMS7621 single pair (+20.2 ... +20.6, fails by 0.2-0.6 dB), BAT62 (Rs ~120 ohm: +27.5 dBm, no clamping; D1 6 mV: unusable) | | | |
 
@@ -69,9 +71,9 @@ Is(T) from EG/XTI only, RS/BV fixed, SPICE depletion Cj(T). All variants have th
 
 ## 4. (b) RF3 clamp (table T7, T8; plot `plots/s3_clamp.png`)
 
-Requirement: power into the PE42540 RF3 port <= +20 dBm with up to +29 dBm available. Output (total power incl. harmonics) for +29 dBm in, per frequency 1.8 / 28 / 54 / 144 / 450 MHz:
+[SIM] The following verdicts compare power into a local 50 Ω load against the [rev 0.7 §9.3](../../../docs/spec/rev07-main-schematic-spec.md) screen of +20 dBm at +29 dBm available. Each entry includes harmonics. This comparison alone cannot establish input limits for every PE42540 state, hot switching, thermal survival or protection at the SDR connector.
 
-| Clamp | 1.8 | 28 | 54 | 144 | 450 MHz | verdict |
+| Clamp | 1.8 | 28 | 54 | 144 | 450 MHz | Port screen |
 |---|---|---|---|---|---|---|
 | HSMS-2860 pair (baseline) | 16.7 | 16.7 | 16.7 | 16.9 | 18.1 | pass (450 MHz only 1.9 dB margin) |
 | SMS7630-005LF pair | 21.3 | 21.3 | 21.3 | 21.3 | 21.4 | **fail** |
@@ -79,11 +81,25 @@ Requirement: power into the PE42540 RF3 port <= +20 dBm with up to +29 dBm avail
 | SMS7621-005LF, 2 pairs parallel | 16.6 | 16.6 | 16.6 | 16.7 | 17.0 | pass, 3.0 dB |
 | SMS7621-005LF, 3 pairs parallel | 14.4 | 14.4 | 14.4 | 14.5 | 14.8 | pass, 5.2 dB |
 | BAT15-03W pair | 13.6 | 13.7 | 13.7 | 14.2 | 16.8 | pass (450 MHz limited by 1.8 nH lead L) |
-| **BAT15-03W, 2 pairs parallel** | 10.2 | 10.2 | 10.2 | 10.5 | 12.8 | pass, 7.2 dB; with max-VF/RS 5.5 ohm BAT15: 13.0 / 13.1 / 14.5 dBm at 1.8 / 144 / 450 |
+| **BAT15-03W, 2 pairs parallel** | 10.2 | 10.2 | 10.2 | 10.5 | 12.8 | pass, 7.2 dB; with the high-VF sensitivity model at RS 5.5 ohm, 13.0 / 13.1 / 14.5 dBm at 1.8 / 144 / 450 |
 | BAT62 pair | 27.5 | 27.5 | 27.5 | 27.5 | 27.5 | **no clamping** |
 
-Stress at +29 dBm (worst of the five frequencies), per diode: HSMS single pair Ipk 0.27 A, mean forward current 85 mA, pair dissipation 0.29 W (Tj rise about 145 K at 500 C/W, i.e. **not survivable CW even for the baseline**; the HSMS-286x data sheet gives no IF/PD limit, the Skyworks and Infineon parts do: SMS 50 mA / 75 mW, BAT15 100 mA / 100 mW). SMS7621 single pair 0.37 W, Iavg 71 mA, node 3.35 V; 2 pairs: Ipk 69 mA, Iavg 21 mA, 72 mW per package, node 2.2 V; 3 pairs: Iavg 10 mA, 27 mW, node 1.7 V. BAT15 single pair: 0.22 W, Iavg 96 mA; 2 pairs: 40 mW per pair, Iavg 25 mA, node 1.6 V. **Reverse stress:** the node peak is also the reverse voltage on the off diode: SMS7621 2 pairs 2.2 V vs min VB 2 V @10 uA (SPICE BV 3 V; abs max VR = rated VB, so strictly above the guaranteed region); 3 pairs 1.7 V is inside it. BAT15 2 pairs 1.6-1.8 V vs 4 V min; HSMS single pair 2.1-2.6 V vs PIV 4 V.
-Both the baseline pair and any single-pair solution are therefore **transient protectors**: they rely on the detector/switch isolating within microseconds to milliseconds, as designed. The multi-pair solutions are the ones that stay inside the diode ratings if the isolation is late.
+### Corrected stress and HF sensitivity
+
+[SIM] The probes `i(Lca0)` and `i(Lcb0)` already read one pair. Each current includes displacement current. T7 uses the largest absolute lead current, the mean positive current of the first forward leg and the cycle mean of `v(n) × (ia + ib)` for one pair. Each maximum is taken separately over frequency. For identical pairs in steady state, multiplying pair power by the pair count recovers the bank power. The tests check the source, load, return and optional relay currents independently.
+
+[SIM] At +29 dBm across the five T7 frequencies, two BAT15 pairs reach 159.8 mA peak, 50.4 mA positive mean and 79.2 mW per pair. Two SMS7621 pairs reach 137.2 mA, 42.9 mA and 144.4 mW per pair. Three SMS7621 pairs reach 98.0 mA, 30.7 mA and 80.0 mW per pair. Verify the package and junction limits before using the dual-diode parts. For two SMS7621 pairs the node peak of 2.19 V also exceeds the [DS] minimum breakdown voltage of 2 V. Check the voltage at the junction including series inductance.
+
+[DS] [Infineon BAT15-03W v1.0, tables 2 and 3](https://www.infineon.com/assets/row/public/documents/24/49/infineon-bat15-03w-ds-en.pdf) lists 110 mA forward current and 100 mW per package for a solder point at or below 78 °C. It gives no applicable repetitive RF peak-current envelope. The older source in section 1 uses different typical values. The RF lead peaks require review with the manufacturer. A mean below the forward current limit cannot qualify the waveform.
+
+[SIM] The [HF sweep](data/s3c_hf_sharing.csv) measures every leg separately at 1.8, 7, 14, 28, 50 and 54 MHz. It uses +24, +24.5, +29 and +30 dBm available at the clamp with a 50 Ω source and load. It integrates package power relative to the local return over the last 12 of 40 cycles. The net power at the input and summed package losses agree within 10 µW. The bank includes a shared [EST] 0.3 nH return divided by the pair count. RX loss comes from a separate small-signal AC run. Neither the switch nor the rest of the assembled board is included.
+
+* [SIM] `nominal` keeps the legacy BAT15 fit. `high` applies the earlier high-VF sensitivity fit to every pair. `mixed` uses one nominal pair and the remaining pairs at high VF. At 54 MHz and +29 dBm with two pairs, the nominal and mixed results are respectively 159.8 and 199.4 mA peak, 39.6 and 57.7 mW in the hottest single package, and +10.22 and +11.44 dBm at the local load.
+* [SIM] `lo25`, `typ25` and `hi25` fit IS and RS to the minimum, typical and maximum [DS] table 3 voltages at 1 and 10 mA, respectively, with [EST] ideality factor 1.05. `spread25` combines one low pair with higher-VF pairs. These 25 °C fits probe sensitivity. They extrapolate beyond the fitted currents and do not bound manufacturing spread, temperature, self-heating or mismatch within a pair.
+
+[SIM] At +30 dBm available the nominal two-pair bank delivers +10.84 dBm at 54 MHz. The [architecture target](../../../docs/architecture.md) of at most +10 dBm is tighter than the rev 0.7 port screen. The highest sampled load levels across the seven cases are +13.66, +11.75, +10.53, +9.67 and +9.02 dBm for two through six pairs. Five pairs first meet that level in this sweep. Six bring the highest sampled lead peak down to 104.5 mA, with RX loss up to 0.288 dB in the low-VF fit. Those are independent maxima. The smaller fitted series resistance in `hi25` can make it clamp harder at high current than `typ25`.
+
+[EST] Compare the two-pair reference against a configurable RF3 coupon before increasing the device count. Verify package currents, loss, harmonic and intermodulation response, pickup, layout inductance and steady-state temperature. The RF3 branch can see sustained energy during TX even if the switch has already deselected that port. These results do not select a production population for RF3, RXANT or FS_NODE.
 
 Small-signal RX at -40 dBm (T8): insertion loss at 1.8 / 54 / 144 / 450 MHz: HSMS 0.001 / 0.001 / 0.002 / 0.009 dB; SMS7621 2 pairs 0.001 / 0.002 / 0.004 / 0.024 dB; 3 pairs 0.002 / 0.003 / 0.007 / 0.052 dB; BAT15 2 pairs 0.008 / 0.008 / 0.011 / 0.041 dB; SMS7630 0.079 flat (its zero-bias conductance) up to 0.089 dB at 450 MHz. IM3 at two tones of -40 dBm each (144 / 450 MHz): HSMS -138 / -136 dBc; SMS7621 2 pairs -132 / -130; BAT15 2 pairs -116 / -117; SMS7630 -97 / -96 dBc (still harmless: -140 dBm products). Numerical floor of the IM3 run is about -140 dBc.
 
@@ -100,7 +116,7 @@ The tables of section 4 apply unchanged (50 ohm source, shunt pair, 50 ohm SDR i
 | SMS7621-005LF 3 pairs | 14.4 / -21.4 | 14.4 / 5.4 | 8.5 / 4.3 | 13.6 / 12.8 |
 | SMS7621-005LF 2 pairs | 16.6 / -21.4 | 16.6 / 5.5 | 10.0 / 4.5 | 15.8 / 14.6 |
 
-The worst case at the SMA is about +10.6 dBm (BAT15 x4) to +15 dBm (HSMS baseline) at 450 MHz: still above an RSPdx-class abs max (about +10 dBm, EST in the spec; Q8 stays open), but the recommended replacement is 4 dB lower than the HSMS design.
+[SIM] With the relay closed and +27.5 dBm applied to this local circuit at 450 MHz, the load receives +10.6 dBm with four BAT15s or +15.0 dBm with the HSMS baseline. The actual upstream drive, pickup and receiver limits remain open. See the [RC1 protection review](../../../docs/reviews/2027-01-01-switch-hf-rc1-protection.md).
 
 
 ## 6. Recommendation per position, with LCSC numbers
@@ -124,12 +140,12 @@ No LCSC listing for BAT15-099 / BAT15-098LRH (the antiparallel parts) turned up 
 |---|---|---|---|
 | **Detector D1** (D_HF1, D_VU1) | SMS7630-079LF (C4468530), or SMS7630-005LF (C2936884) | SC-79 / SOT-23 | Anode to N, cathode to OUT (verify SC-79 polarity against the Skyworks marking drawing). SOT-23 -005LF: pin 1 N, pin 3 OUT, pin 2 NC. No resistor change if the clamp below is used |
 | **Detector clamp** (D_HC1/2, D_VC1/2) | SMS7621-005LF (C74287), one SOT-23 per detector | SOT-23 series pair | Tie pins 1 and 2 to N, pin 3 to GND (antiparallel). Not SMS7630 (zero-bias shunt), not BAT62. R_S 2.2 k, R2 510 ohm, V_REF 64.8 mV unchanged (trip 0.52/0.43/0.44 W VU, 0.50 W HF). Cheaper alternative: 2 x BAT15-03W (C5310874) antiparallel, with R_S 2.1 k and R2 about 460 ohm |
-| **RF3 clamp** (D_RF3A/B) | 4 x BAT15-03W (C5310874) = 2 antiparallel pairs, at the PE42540 pin | 4 x SOD-323 | All four from RF3_IN to GND, two anode-up, two anode-down. Output <= +12.8 dBm (nominal) / +14.5 dBm (max-VF) at +29 dBm in; IL 0.04 dB @450. Alternative: 3 x SMS7621-005LF (pins 1+2 tied) = +14.8 dBm, all Skyworks abs max respected. **Not** one SMS7621 pair (+20.2 ... +20.6 dBm) and not SMS7630 (+21.3 dBm) |
+| **RF3 clamp** (D_RF3A/B) | 4 x BAT15-03W (C5310874) = 2 antiparallel pairs, at the PE42540 pin | 4 x SOD-323 | All four from RF3_IN to GND, two anode-up, two anode-down. Output <= +12.8 dBm (nominal) / +14.5 dBm (max-VF) at +29 dBm in; IL 0.04 dB @450. Alternative: 3 x SMS7621-005LF (pins 1+2 tied) = +14.8 dBm, package limits remain open. **Not** one SMS7621 pair (+20.2 ... +20.6 dBm) and not SMS7630 (+21.3 dBm) |
 | **Fail-safe clamp** (D_FS1/D_FS2) | same as RF3 clamp | same | Same wiring at J_SDR. 450 MHz RX loss 0.065 dB (BAT15 x4 with relay contact); SDR-port level with the relay closed at 450 MHz, +27.5 dBm: +10.6 dBm |
 
-If only the parts you listed are acceptable (Skyworks only): D1 SMS7630-005LF (C2936884), detector clamp SMS7621-005LF (C74287), RF3 and fail-safe clamps 3 x SMS7621-005LF each (C74287; 6 packages for the two). BAT15 and BAT62 are backups only; BAT62 is rejected for every role.
+Skyworks candidates pending current and package verification — D1 SMS7630-005LF (C2936884), detector clamp SMS7621-005LF (C74287), RF3 and fail-safe clamps 3 x SMS7621-005LF each (C74287; 6 packages for the two). BAT15 and BAT62 are backups only; BAT62 is rejected for every role.
 
-Bench checks that would close the model gaps: (1) VF of BAT15-03W at 1 / 10 / 100 mA on a few pieces (the fit rests on typ VF 0.23 / 0.32 V); (2) VU/HF detector Vout at 0.2 / 0.5 / 1 W at 144 and 430 MHz and the 0 / 25 / 45 C drift with the chosen D1/clamp; (3) clamp output at +29 dBm for 100 ms bursts on the real RF3 node; (4) SC-79 and SOT-23 pinout of the actual purchased parts.
+Bench checks that would close the model gaps: (1) VF of BAT15-03W at 1 / 10 / 100 mA on a few pieces (the fit rests on typ VF 0.23 / 0.32 V); (2) VU/HF detector Vout at 0.2 / 0.5 / 1 W at 144 and 430 MHz and the 0 / 25 / 45 C drift with the chosen D1/clamp; (3) local limiting and thermal response on a protected, terminated fixture after establishing safe stimulus limits; (4) SC-79 and SOT-23 pinout of the actual purchased parts.
 
 ## 7. What is simulated, datasheet, assumed
 
@@ -141,7 +157,7 @@ Bench checks that would close the model gaps: (1) VF of BAT15-03W at 1 / 10 / 10
 
 ## 8. Files
 
-`models.py` parameters and package model; `det.py` detector engine; `clamp.py` clamp engine; `s2_detector.py`, `s2b_hf_temp.py`, `s2c_temp_RL.py`, `s2d_hf_temp.py`, `s2e_vref.py`, `s3_clamp.py`, `s7_fs_levels.py` runs; `s6_tables.py`, `s5_plots.py`; `run_all.sh`. Data: `data/*.json`, `data/tables.md`, `data/lcsc_check_2026-12-07.json`. Plots: `plots/s2_detector.png`, `plots/s3_clamp.png`. Datasheets and LCSC pages: `ref/`. run logs and the report fragments: `work/` (netlists are regenerated by `run_all.sh`); `s3b_bat15_maxvf.py` BAT15 max-VF worst case.
+`models.py` parameters and package model; `det.py` detector engine; `clamp.py` clamp engine; `s2_detector.py`, `s2b_hf_temp.py`, `s2c_temp_RL.py`, `s2d_hf_temp.py`, `s2e_vref.py`, `s3_clamp.py`, `s7_fs_levels.py` runs; `s6_tables.py`, `s5_plots.py`; `run_all.sh`. Data: `data/*.json`, `data/tables.md`, `data/lcsc_check_2026-12-07.json`. Plots: `plots/s2_detector.png`, `plots/s3_clamp.png`. Datasheets and LCSC pages: `ref/`. run logs and the report fragments: `work/` (netlists are regenerated by `run_all.sh`); `s3b_bat15_maxvf.py` BAT15 high-VF sensitivity. See [HF sharing](s3c_hf_sharing.py) and [regression tests](test_clamp.py).
 
 ## Tables (generated by `s6_tables.py`)
 
@@ -160,26 +176,26 @@ Bench checks that would close the model gaps: (1) VF of BAT15-03W at 1 / 10 / 10
 
 | Config | Vout 0.5 W/144 [mV] | Vout 0.2/0.5/1/5/100 W @144 [mV] | trip with own 0.5 W/144 level: 430 / 450 MHz [W] | trip at V_REF = 64.8 mV: 144 / 430 / 450 [W] | D1 reverse peak 100 W/144, 75 W/450 [V] | node swing +/- [V] |
 |---|---|---|---|---|---|---|
-| B0 HSMS-2850 + HSMS-2860 (baseline) | 56.0 | 27 / 56 / 90 / 169 / 239 | 0.47 / 0.48 | 0.61 / 0.57 / 0.58 | 0.53 / 0.66 | 0.29 |
+| B0 HSMS-2850 + HSMS-2860 (baseline) | 56.0 | 27 / 56 / 90 / 170 / 239 | 0.47 / 0.48 | 0.61 / 0.57 / 0.58 | 0.53 / 0.66 | 0.29 |
 | S1 SMS7630-005LF + SMS7630-005LF clamp | 29.9 | 16 / 30 / 42 / 72 / 134 | 0.23 / 0.23 | 3.48 / 0.96 / 0.95 | 0.31 / 0.44 | 0.18 |
 | S1b SMS7630-061 (0201) + SMS7630-005LF clamp | 30.6 | 17 / 31 / 43 / 72 / 135 | 0.21 / 0.21 | (not run) | 0.31 / 0.44 | 0.18 |
 | S2 SMS7621-005LF + SMS7621-005LF clamp | 23.9 | 8 / 24 / 47 / 100 / 160 | 0.46 / 0.48 | 1.65 / 1.24 / 1.26 | 0.46 / 0.58 | 0.30 |
-| S3 SMS7630-005LF + SMS7621-005LF clamp | 63.0 | 31 / 63 / 100 / 176 / 249 | 0.42 / 0.42 | 0.52 / 0.43 / 0.44 | 0.55 / 0.68 | 0.30 |
-| S4 SMS7630-005LF + BAT15-03W clamp | 53.8 | 27 / 54 / 82 / 136 / 195 | 0.42 / 0.43 | 0.67 / 0.55 / 0.56 | 0.43 / 0.55 | 0.24 |
+| S3 SMS7630-005LF + SMS7621-005LF clamp | 63.0 | 31 / 63 / 100 / 177 / 249 | 0.42 / 0.42 | 0.52 / 0.43 / 0.44 | 0.55 / 0.68 | 0.30 |
+| S4 SMS7630-005LF + BAT15-03W clamp | 53.8 | 27 / 54 / 82 / 136 / 194 | 0.42 / 0.43 | 0.67 / 0.55 / 0.56 | 0.43 / 0.55 | 0.24 |
 | I1 BAT15-03W + BAT15-03W clamp | 35.7 | 17 / 36 / 57 / 99 / 150 | 0.46 / 0.47 | 1.32 / 0.99 / 1.00 | 0.39 / 0.51 | 0.24 |
-| I2 BAT62 + BAT15-03W clamp | 6.3 | 1 / 6 / 15 / 43 / 85 | 0.52 / 0.52 | (not run) | 0.32 / 0.42 | 0.24 |
+| I2 BAT62 + BAT15-03W clamp | 6.3 | 1 / 6 / 15 / 44 / 85 | 0.52 / 0.52 | (not run) | 0.32 / 0.42 | 0.24 |
 | X1 HSMS-2850 + SMS7621 clamp (mixed, ref only) | 63.0 | 31 / 63 / 99 / 173 / 243 | 0.44 / 0.44 | (not run) | 0.54 / 0.67 | 0.30 |
 
 ### T3 R_ser retune so that Vout(0.5 W, 144) equals the HSMS baseline level (56 mV in this engine) - V_REF unchanged
 
 | Config | R_ser [ohm] | trip 144 / 430 / 450 [W] | Vout 0.2/0.5/1/5/100 W @144 [mV] | @450 [mV] | D1 reverse peak [V] |
 |---|---|---|---|---|---|
-| S1 SMS7630-005LF + SMS7630-005LF clamp | 769 | 0.498 / 0.119 / 0.116 | 37 / 56 / 71 / 107 / 202 | 71 / 94 / 112 / 161 / 360 | 0.46 / 0.73 |
+| S1 SMS7630-005LF + SMS7630-005LF clamp | 770 | 0.500 / 0.120 / 0.116 | 37 / 56 / 71 / 107 / 202 | 71 / 94 / 112 / 161 / 360 | 0.46 / 0.73 |
 | S1b SMS7630-061 (0201) + SMS7630-005LF clamp | 779 | 0.498 / 0.113 / 0.110 | 37 / 56 / 71 / 106 / 200 | 71 / 94 / 112 / 160 / 355 | 0.45 / 0.72 |
-| S2 SMS7621-005LF + SMS7621-005LF clamp | 818 | 0.499 / 0.188 / 0.188 | 23 / 56 / 84 / 129 / 203 | 60 / 104 / 128 / 174 / 334 | 0.55 / 0.80 |
-| S3 SMS7630-005LF + SMS7621-005LF clamp | 2449 | 0.498 / 0.434 / 0.443 | 27 / 56 / 91 / 171 / 244 | 30 / 61 / 99 / 202 / 303 | 0.54 / 0.66 |
+| S2 SMS7621-005LF + SMS7621-005LF clamp | 819 | 0.503 / 0.188 / 0.190 | 23 / 56 / 84 / 129 / 202 | 59 / 104 / 127 / 174 / 334 | 0.55 / 0.80 |
+| S3 SMS7630-005LF + SMS7621-005LF clamp | 2449 | 0.498 / 0.434 / 0.443 | 27 / 56 / 91 / 171 / 245 | 30 / 61 / 99 / 202 / 303 | 0.54 / 0.66 |
 | S4 SMS7630-005LF + BAT15-03W clamp | 2104 | 0.498 / 0.411 / 0.419 | 28 / 56 / 85 / 137 / 196 | 32 / 64 / 100 / 166 / 250 | 0.44 / 0.56 |
-| I1 BAT15-03W + BAT15-03W clamp | 1302 | 0.498 / 0.305 / 0.311 | 30 / 56 / 78 / 114 / 165 | 40 / 77 / 105 / 145 / 256 | 0.42 / 0.61 |
+| I1 BAT15-03W + BAT15-03W clamp | 1309 | 0.501 / 0.308 / 0.318 | 29 / 56 / 77 / 114 / 165 | 39 / 77 / 104 / 145 / 255 | 0.42 / 0.61 |
 | I2 BAT62 + BAT15-03W clamp | no solution in 0.3-60 k | | | | |
 | X1 HSMS-2850 + SMS7621 clamp (mixed, ref only) | 2472 | 0.503 / 0.466 / 0.475 | 27 / 56 / 90 / 167 / 239 | 29 / 58 / 95 / 197 / 296 | 0.53 / 0.65 |
 
@@ -189,7 +205,7 @@ Bench checks that would close the model gaps: (1) VF of BAT15-03W at 1 / 10 / 10
 |---|---|---|---|---|---|---|
 | B0 HSMS-2850 + HSMS-2860 (baseline) | 0.61 / 0.57 / 0.58 | 0.70 / 0.67 / 0.69 | 0.84 / 0.85 / 0.87 | 0.51 | 0.58 | 0.66 |
 | I1 BAT15-03W + BAT15-03W clamp | 1.32 / 0.99 / 1.00 | 1.51 / 1.20 / 1.21 | 1.77 / 1.49 / 1.52 | 0.97 | 1.11 | 1.29 |
-| S1 SMS7630-005LF + SMS7630-005LF clamp | 3.48 / 0.96 / 0.95 | 4.00 / 1.14 / 1.11 | 4.81 / 1.43 / 1.41 | 1.38 | 1.49 | 1.62 |
+| S1 SMS7630-005LF + SMS7630-005LF clamp | 3.48 / 0.96 / 0.95 | 4.01 / 1.14 / 1.11 | 4.81 / 1.43 / 1.41 | 1.38 | 1.49 | 1.62 |
 | S2 SMS7621-005LF + SMS7621-005LF clamp | 1.65 / 1.24 / 1.26 | 1.83 / 1.46 / 1.48 | 2.13 / 1.78 / 1.82 | 1.61 | 1.79 | 2.02 |
 | S3 SMS7630-005LF + SMS7621-005LF clamp | 0.52 / 0.43 / 0.44 | 0.59 / 0.51 / 0.52 | 0.70 / 0.64 / 0.65 | 0.50 | 0.57 | 0.65 |
 | S4 SMS7630-005LF + BAT15-03W clamp | 0.67 / 0.55 / 0.56 | 0.76 / 0.65 / 0.66 | 0.91 / 0.81 / 0.83 | 0.53 | 0.60 | 0.69 |
@@ -198,13 +214,13 @@ Bench checks that would close the model gaps: (1) VF of BAT15-03W at 1 / 10 / 10
 
 | Config | Vout 0.2/0.5/1/5/100 W @14 MHz [mV] | 0.5 W at 1.8 / 14 / 28 / 54 MHz [mV] | R2 giving 56 mV (= HSMS VU level) | Vrev D1 100 W [V] |
 |---|---|---|---|---|
-| B0 HSMS-2850 + HSMS-2860 (baseline) | 32.4 / 64.3 / 101.0 / 188.3 / 273.0 | 64.4 / 64.3 / 64.2 / 63.7 | 451 | 0.60 |
-| S1 SMS7630-005LF + SMS7630-005LF clamp | 23.2 / 41.2 / 57.5 / 97.1 / 193.2 | 41.2 / 41.2 / 41.2 / 41.1 | 1058 | 0.45 |
+| B0 HSMS-2850 + HSMS-2860 (baseline) | 32.4 / 64.3 / 101.0 / 188.3 / 273.0 | 64.4 / 64.3 / 64.1 / 63.7 | 451 | 0.60 |
+| S1 SMS7630-005LF + SMS7630-005LF clamp | 23.2 / 41.2 / 57.5 / 97.1 / 193.2 | 41.2 / 41.2 / 41.2 / 41.1 | 1057 | 0.45 |
 | S1b SMS7630-061 (0201) + SMS7630-005LF clamp | 23.2 / 41.2 / 57.5 / 97.1 / 193.2 | 41.2 / 41.2 / 41.2 / 41.1 | 1057 | 0.45 |
-| S2 SMS7621-005LF + SMS7621-005LF clamp | 7.9 / 22.2 / 45.2 / 112.4 / 198.1 | 22.4 / 22.2 / 22.0 / 21.6 | 992 | 0.56 |
+| S2 SMS7621-005LF + SMS7621-005LF clamp | 7.9 / 22.1 / 45.2 / 112.4 / 198.0 | 22.4 / 22.1 / 21.9 / 21.6 | 992 | 0.56 |
 | S3 SMS7630-005LF + SMS7621-005LF clamp | 32.4 / 64.9 / 102.5 / 193.2 / 291.3 | 64.9 / 64.9 / 64.8 / 64.4 | 447 | 0.63 |
 | S4 SMS7630-005LF + BAT15-03W clamp | 31.9 / 62.4 / 93.5 / 156.0 / 225.3 | 62.4 / 62.4 / 62.2 / 61.9 | 459 | 0.50 |
-| I1 BAT15-03W + BAT15-03W clamp | 20.1 / 41.9 / 65.8 / 116.3 / 178.1 | 42.0 / 41.9 / 41.7 / 41.3 | 683 | 0.45 |
+| I1 BAT15-03W + BAT15-03W clamp | 20.1 / 41.8 / 65.8 / 116.3 / 178.1 | 42.0 / 41.8 / 41.6 / 41.3 | 683 | 0.45 |
 | X1 HSMS-2850 + SMS7621 clamp (mixed, ref only) | 32.4 / 64.4 / 101.2 / 189.0 / 285.5 | 64.4 / 64.4 / 64.3 / 63.9 | 450 | 0.63 |
 
 ### T6 temperature (indicative): trip power at fixed 27 C threshold, -20 / 0 / 27 / 45 / 60 C [W]
@@ -213,36 +229,36 @@ Bench checks that would close the model gaps: (1) VF of BAT15-03W at 1 / 10 / 10
 |---|---|---|---|---|
 | B0 (R_ser 2200) | 1.25 / 0.72 / 0.50 / 0.68 / 1.40 | 0.94 / 0.55 / 0.50 / 0.72 / 1.50 | 0.72 / 0.47 / 0.50 / 0.73 / 1.54 | 1.33 / 0.76 / 0.50 / 0.60 / 0.91 |
 | S3 (R_ser 2449) | 1.09 / 0.61 / 0.50 / 0.87 / 2.42 | 0.82 / 0.48 / 0.50 / 0.90 / 2.54 | 0.63 / 0.43 / 0.50 / 0.91 / 2.58 | 1.17 / 0.66 / 0.50 / 0.67 / 1.21 |
-| S4 (R_ser 2104) | 0.94 / 0.55 / 0.50 / 0.99 / 3.34 | 0.70 / 0.44 / 0.50 / 1.05 / 3.56 | 0.54 / 0.39 / 0.50 / 1.07 / 3.64 | 1.14 / 0.64 / 0.50 / 0.76 / 1.64 |
-| I1 (R_ser 1302) | 1.40 / 0.90 / 0.50 / 0.47 / 0.73 | 1.32 / 0.82 / 0.50 / 0.62 / 1.24 | 1.05 / 0.71 / 0.50 / 0.79 / 1.81 | 1.83 / 1.10 / 0.50 / 0.39 / 0.45 |
+| S4 (R_ser 2104) | 0.94 / 0.55 / 0.50 / 0.99 / 3.34 | 0.70 / 0.44 / 0.50 / 1.05 / 3.57 | 0.54 / 0.39 / 0.50 / 1.07 / 3.64 | 1.14 / 0.64 / 0.50 / 0.76 / 1.64 |
+| I1 (R_ser 1309) | 1.42 / 0.91 / 0.50 / 0.47 / 0.72 | 1.24 / 0.83 / 0.50 / 0.63 / 1.24 | 1.16 / 0.71 / 0.50 / 0.78 / 1.76 | 1.83 / 1.10 / 0.50 / 0.39 / 0.45 |
 
-### T7 clamp: power into the 50 ohm load [dBm] (total incl. harmonics) for +20 / +26 / +29 dBm available; limit +20 dBm
+### T7 clamp: power into the 50 ohm load [dBm] (total incl. harmonics) for +20 / +26 / +29 dBm available (+20 dBm port screen only)
 
-| Clamp (antiparallel) | 1.8 MHz | 28 MHz | 54 MHz | 144 MHz | 450 MHz | Vpk@+29 (max over f) [V] | Ipk / Iavg per diode @+29 [A] | pair dissipation @+29 [W] |
+| Clamp (antiparallel) | 1.8 MHz | 28 MHz | 54 MHz | 144 MHz | 450 MHz | Vpk@+29 (max over f) [V] | Lead peak / positive mean @+29 [mA] | Dissipation per pair @+29 [mW] |
 |---|---|---|---|---|---|---|---|---|
-| HSMS-2860 pair (baseline) | 10.2 / 14.4 / 16.7 | 10.2 / 14.4 / 16.7 | 10.2 / 14.4 / 16.7 | 10.3 / 14.5 / 16.9 | 10.9 / 15.5 / 18.1 | 2.63 | 0.27 / 0.085 | 0.29 (per pair) |
-| SMS7630-005LF pair | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.1 / 19.2 / 21.4 | 3.54 | 0.16 / 0.053 | 0.38 (per pair) |
-| SMS7630-061 0201 pair | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 3.47 | 0.16 / 0.053 | 0.38 (per pair) |
-| SMS7621-005LF pair | 12.7 / 17.6 / 20.2 | 12.7 / 17.6 / 20.2 | 12.7 / 17.6 / 20.2 | 12.7 / 17.6 / 20.3 | 12.9 / 18.0 / 20.6 | 3.35 | 0.23 / 0.071 | 0.37 (per pair) |
-| SMS7621-005LF 2 pairs parallel | 10.0 / 14.2 / 16.6 | 10.0 / 14.2 / 16.6 | 10.0 / 14.2 / 16.6 | 10.0 / 14.3 / 16.7 | 10.2 / 14.6 / 17.0 | 2.19 | 0.07 / 0.021 | 0.07 (per pair) |
-| SMS7621-005LF 3 pairs parallel | 8.5 / 12.3 / 14.4 | 8.5 / 12.3 / 14.4 | 8.5 / 12.3 / 14.4 | 8.5 / 12.3 / 14.5 | 8.6 / 12.5 / 14.8 | 1.69 | 0.03 / 0.010 | 0.03 (per pair) |
-| BAT15-03W pair | 7.9 / 11.5 / 13.6 | 7.9 / 11.5 / 13.7 | 7.9 / 11.6 / 13.7 | 8.1 / 12.0 / 14.2 | 9.7 / 14.3 / 16.8 | 2.51 | 0.30 / 0.096 | 0.22 (per pair) |
-| BAT15-03W 2 pairs parallel | 5.7 / 8.5 / 10.2 | 5.7 / 8.5 / 10.2 | 5.7 / 8.5 / 10.2 | 5.8 / 8.7 / 10.5 | 6.7 / 10.5 / 12.8 | 1.62 | 0.08 / 0.025 | 0.04 (per pair) |
-| BAT62 pair | 18.6 / 24.5 / 27.5 | 18.6 / 24.5 / 27.5 | 18.6 / 24.5 / 27.5 | 18.6 / 24.5 / 27.5 | 18.6 / 24.5 / 27.5 | 7.45 | 0.06 / 0.019 | 0.22 (per pair) |
+| HSMS-2860 pair (baseline) | 10.2 / 14.4 / 16.7 | 10.2 / 14.4 / 16.7 | 10.2 / 14.4 / 16.7 | 10.3 / 14.5 / 16.9 | 10.9 / 15.5 / 18.1 | 2.63 | 273.5 / 85.4 | 291.1 |
+| SMS7630-005LF pair | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.1 / 19.2 / 21.4 | 3.54 | 158.5 / 53.1 | 382.6 |
+| SMS7630-061 0201 pair | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 14.0 / 19.1 / 21.3 | 3.47 | 158.5 / 53.2 | 382.6 |
+| SMS7621-005LF pair | 12.7 / 17.6 / 20.2 | 12.7 / 17.6 / 20.2 | 12.7 / 17.6 / 20.2 | 12.7 / 17.6 / 20.3 | 12.9 / 18.0 / 20.6 | 3.35 | 228.5 / 71.3 | 367.3 |
+| SMS7621-005LF 2 pairs parallel | 10.0 / 14.2 / 16.6 | 10.0 / 14.2 / 16.6 | 10.0 / 14.2 / 16.6 | 10.0 / 14.3 / 16.7 | 10.2 / 14.6 / 17.0 | 2.19 | 137.2 / 42.9 | 144.4 |
+| SMS7621-005LF 3 pairs parallel | 8.5 / 12.3 / 14.4 | 8.5 / 12.3 / 14.4 | 8.5 / 12.3 / 14.4 | 8.5 / 12.3 / 14.5 | 8.6 / 12.5 / 14.8 | 1.69 | 98.0 / 30.7 | 80.0 |
+| BAT15-03W pair | 7.9 / 11.5 / 13.6 | 7.9 / 11.5 / 13.7 | 7.9 / 11.6 / 13.7 | 8.1 / 12.0 / 14.2 | 9.7 / 14.3 / 16.8 | 2.51 | 299.3 / 95.7 | 223.0 |
+| BAT15-03W 2 pairs parallel | 5.7 / 8.5 / 10.2 | 5.7 / 8.5 / 10.2 | 5.7 / 8.5 / 10.2 | 5.8 / 8.7 / 10.5 | 6.7 / 10.5 / 12.8 | 1.62 | 159.8 / 50.4 | 79.2 |
+| BAT62 pair | 18.6 / 24.5 / 27.5 | 18.6 / 24.5 / 27.5 | 18.6 / 24.5 / 27.5 | 18.6 / 24.5 / 27.5 | 18.6 / 24.5 / 27.5 | 7.45 | 58.5 / 19.1 | 216.6 |
 
 ### T8 clamp: RX insertion loss [dB] (small signal, -40 dBm) and IM3 (two tones -40 dBm each, 0.5 MHz apart)
 
 | Clamp | IL 1.8 / 54 / 144 / 450 MHz [dB] | + fail-safe relay open contact (0.4 pF via 5 nH) 450 MHz [dB] | IM3 144 / 450 MHz at -40 dBm/tone [dBc] | IM3 at -20 dBm/tone [dBc] |
 |---|---|---|---|---|
-| HSMS-2860 pair (baseline) | 0.001 / 0.001 / 0.002 / 0.009 | 0.024 | -138 / -136 | -95 / -94 |
+| HSMS-2860 pair (baseline) | 0.001 / 0.001 / 0.002 / 0.009 | 0.024 | -137 / -137 | -95 / 0 |
 | SMS7630-005LF pair | 0.079 / 0.079 / 0.080 / 0.089 | 0.102 | -97 / -96 | -55 / -55 |
 | SMS7630-061 0201 pair | 0.079 / 0.079 / 0.080 / 0.085 | 0.096 | -97 / -97 | -55 / -55 |
-| SMS7621-005LF pair | 0.001 / 0.001 / 0.001 / 0.007 | 0.019 | -137 / -140 | -96 / -95 |
-| SMS7621-005LF 2 pairs parallel | 0.001 / 0.002 / 0.004 / 0.024 | 0.045 | -132 / -130 | -90 / -89 |
-| SMS7621-005LF 3 pairs parallel | 0.002 / 0.003 / 0.007 / 0.052 | 0.082 | -129 / -127 | -86 / -86 |
-| BAT15-03W pair | 0.004 / 0.004 / 0.005 / 0.013 | 0.027 | -122 / -121 | -80 / -80 |
-| BAT15-03W 2 pairs parallel | 0.008 / 0.008 / 0.011 / 0.041 | 0.065 | -116 / -117 | -74 / -74 |
-| BAT62 pair | 0.000 / 0.001 / 0.004 / 0.037 | 0.053 | -152 / -137 | -105 / -103 |
+| SMS7621-005LF pair | 0.001 / 0.001 / 0.001 / 0.007 | 0.019 | -140 / -138 | -96 / -95 |
+| SMS7621-005LF 2 pairs parallel | 0.001 / 0.002 / 0.004 / 0.024 | 0.045 | -134 / -131 | -90 / -89 |
+| SMS7621-005LF 3 pairs parallel | 0.002 / 0.003 / 0.007 / 0.052 | 0.082 | -128 / -129 | -86 / -86 |
+| BAT15-03W pair | 0.004 / 0.004 / 0.005 / 0.013 | 0.027 | -123 / -122 | -80 / -80 |
+| BAT15-03W 2 pairs parallel | 0.008 / 0.008 / 0.011 / 0.041 | 0.065 | -116 / -116 | -74 / -74 |
+| BAT62 pair | 0.000 / 0.001 / 0.004 / 0.037 | 0.053 | -146 / -148 | -105 / -103 |
 
 Relay open contact alone, 450 MHz: 0.0036 dB.
 
@@ -255,4 +271,47 @@ Relay open contact alone, 450 MHz: 0.0036 dB.
 | SMS7621-005LF 2 pairs parallel | -30.4 / -24.4 / -21.4 | -9.1 / -3.1 / -0.1 | -3.4 / 2.5 / 5.5 | 4.5 / 9.7 / 12.3 | 9.0 / 13.4 / 15.8 |
 | SMS7621-005LF 3 pairs parallel | -30.4 / -24.4 / -21.4 | -9.1 / -3.1 / -0.1 | -3.4 / 2.5 / 5.4 | 4.3 / 9.1 / 11.5 | 7.9 / 11.8 / 14.0 |
 | BAT15-03W pair | -30.4 / -24.4 / -21.4 | -9.1 / -3.1 / -0.1 | -3.4 / 2.4 / 5.2 | 4.0 / 8.5 / 10.8 | 7.9 / 12.4 / 14.8 |
+| BAT15-03W 2 pairs parallel | -30.4 / -24.4 / -21.4 | -9.1 / -3.1 / -0.1 | -3.4 / 2.3 / 4.9 | 3.4 / 7.0 / 8.8 | 5.8 / 9.5 / 11.7 |
 | SMS7630-005LF pair | -30.4 / -24.4 / -21.4 | -9.1 / -3.1 / -0.1 | -3.4 / 2.6 / 5.5 | 4.7 / 10.6 / 13.5 | 11.4 / 17.0 / 19.5 |
+
+### T10 HF clamp at +30 dBm available, 50 ohm source and load [SIM]
+
+Maxima across the sampled frequencies for each model. RX loss is a separate AC calculation.
+
+| Pairs | Model | Load [dBm] | Peak lead [mA] | Positive mean [mA] | Single package [mW] | Pair [mW] | RX loss [dB] |
+|---|---|---|---|---|---|---|---|
+| 2 | nominal | 10.84 | 180.0 | 56.3 | 48.1 | 96.1 | 0.0081 |
+| 2 | high | 13.66 | 172.0 | 53.5 | 63.7 | 127.4 | 0.0008 |
+| 2 | mixed | 12.08 | 224.5 | 71.3 | 70.0 | 140.1 | 0.0045 |
+| 2 | lo25 | 9.54 | 182.7 | 57.3 | 42.1 | 84.2 | 0.0961 |
+| 2 | typ25 | 11.85 | 177.4 | 55.4 | 53.4 | 106.7 | 0.0040 |
+| 2 | hi25 | 11.20 | 179.7 | 55.9 | 49.5 | 99.0 | 0.0007 |
+| 2 | spread25 | 10.39 | 205.6 | 67.6 | 54.0 | 108.0 | 0.0486 |
+| 3 | nominal | 8.98 | 122.8 | 38.4 | 26.4 | 52.7 | 0.0126 |
+| 3 | high | 11.75 | 118.7 | 36.9 | 35.1 | 70.2 | 0.0015 |
+| 3 | mixed | 10.66 | 170.9 | 55.0 | 45.6 | 91.2 | 0.0052 |
+| 3 | lo25 | 7.55 | 124.4 | 39.1 | 22.7 | 45.4 | 0.1442 |
+| 3 | typ25 | 9.93 | 121.5 | 38.0 | 29.2 | 58.4 | 0.0064 |
+| 3 | hi25 | 9.64 | 122.3 | 38.1 | 28.0 | 56.0 | 0.0014 |
+| 3 | spread25 | 8.97 | 155.0 | 52.7 | 35.4 | 70.7 | 0.0493 |
+| 4 | nominal | 7.81 | 93.2 | 29.2 | 17.4 | 34.9 | 0.0172 |
+| 4 | high | 10.53 | 90.6 | 28.2 | 23.2 | 46.4 | 0.0024 |
+| 4 | mixed | 9.70 | 139.6 | 45.5 | 33.6 | 67.2 | 0.0061 |
+| 4 | lo25 | 6.27 | 94.3 | 29.6 | 14.8 | 29.7 | 0.1921 |
+| 4 | typ25 | 8.71 | 92.4 | 28.9 | 19.2 | 38.4 | 0.0090 |
+| 4 | hi25 | 8.70 | 92.7 | 28.9 | 18.9 | 37.9 | 0.0023 |
+| 4 | spread25 | 8.11 | 128.6 | 44.9 | 27.0 | 54.1 | 0.0502 |
+| 5 | nominal | 6.99 | 75.1 | 23.5 | 12.7 | 25.5 | 0.0220 |
+| 5 | high | 9.67 | 73.3 | 22.8 | 16.9 | 33.9 | 0.0036 |
+| 5 | mixed | 9.00 | 119.1 | 39.2 | 26.6 | 53.1 | 0.0073 |
+| 5 | lo25 | 5.37 | 75.9 | 23.9 | 10.7 | 21.5 | 0.2400 |
+| 5 | typ25 | 7.86 | 74.6 | 23.3 | 14.0 | 28.0 | 0.0118 |
+| 5 | hi25 | 8.05 | 74.7 | 23.3 | 14.1 | 28.2 | 0.0035 |
+| 5 | spread25 | 7.52 | 112.3 | 39.9 | 22.4 | 44.8 | 0.0513 |
+| 6 | nominal | 6.38 | 62.9 | 19.7 | 9.9 | 19.8 | 0.0271 |
+| 6 | high | 9.02 | 61.6 | 19.2 | 13.2 | 26.3 | 0.0050 |
+| 6 | mixed | 8.46 | 104.5 | 34.7 | 22.0 | 44.0 | 0.0087 |
+| 6 | lo25 | 4.69 | 63.6 | 20.0 | 8.3 | 16.6 | 0.2878 |
+| 6 | typ25 | 7.21 | 62.5 | 19.6 | 10.9 | 21.7 | 0.0148 |
+| 6 | hi25 | 7.57 | 62.5 | 19.5 | 11.1 | 22.3 | 0.0049 |
+| 6 | spread25 | 7.09 | 101.1 | 36.5 | 19.4 | 38.8 | 0.0527 |

@@ -7,7 +7,7 @@
  * decides when the SDR may be reconnected.
  *
  * A USB CDC serial port (usb_cdc.c, protocol in rigiq_cmd.c) lets RigStation
- * report TX state over CAT ("TX 1", software TX), change the hang time and read
+ * report TX state over CAT ("TX 1", software TX), select RX, change hang time and read
  * back status. The control loop never waits for USB: with no host connected the
  * USB code is idle and the loop behaves exactly as without it.
  */
@@ -81,8 +81,7 @@ int main(void)
     rigiq_init(&st, cfg, hal_tick());
 
     rigiq_ctl_t ctl;
-    rigiq_ctl_init(&ctl, rigiq_default_hang_ms(cw_hang));
-    uint16_t applied_hang_ms = ctl.hang_ms;
+    rigiq_ctl_init(&ctl, rigiq_default_hang_ms(cw_hang), cfg.input);
 
     adc_t adc;
     rigiq_avg_init(&adc.avg);
@@ -124,17 +123,12 @@ int main(void)
         }
 
         /* Control step. Software TX can only add isolation: hardware TX always wins. */
-        if (ctl.hang_ms != applied_hang_ms) {
-            applied_hang_ms = ctl.hang_ms;
-            st.cfg.hang_ticks = RIGIQ_MS_TO_TICKS(applied_hang_ms);
-        }
-        bool sw_tx = rigiq_ctl_swtx_active(&ctl, now);
         bool hw_tx = hal_tx_active();
-        rigiq_sel_t sel = rigiq_step(&st, hw_tx || sw_tx, now);
+        rigiq_sel_t sel = rigiq_ctl_step(&st, &ctl, hw_tx, now);
         hal_write_sel(sel);
 
         if (usb_up) {
-            rigiq_status_t s = {hw_tx, sw_tx, sel, ctl.hang_ms, rigiq_avg_get(&adc.avg)};
+            rigiq_status_t s = {hw_tx, ctl.swtx, sel, ctl.hang_ms, rigiq_avg_get(&adc.avg)};
 
             if ((want_status || rigiq_report_due(&report, &s, now)) && send_status(&s)) {
                 rigiq_report_sent(&report, &s, now);

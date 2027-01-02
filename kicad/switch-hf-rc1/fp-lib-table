@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "rig-iq")(type "KiCad")(uri "${KIPRJMOD}/../rig-iq-rev07/footprints/rig-iq.pretty")(options "")(descr "rig-iq footprints"))
+  (lib (name "rc1")(type "KiCad")(uri "${KIPRJMOD}/rc1.pretty")(options "")(descr "HF RC1"))
+)

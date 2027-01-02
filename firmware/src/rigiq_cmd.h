@@ -11,6 +11,7 @@
  *   VER                       OK rig-iq fw <version> <build date>
  *   GET                       ST tx=<0|1> swtx=<0|1> sel=<NONE|TAP|RXANT> hang=<ms> fwd=<0..4095>
  *   TX 1 | TX 0               OK TX 1 | OK TX 0
+ *   RX [TAP|RXANT]           OK RX <TAP|RXANT>   (requested input, RAM only)
  *   HANG <ms>                 OK HANG <ms>        (10..2000, RAM only)
  *   HANG                      OK HANG <ms>
  *   anything else             ERR unknown | ERR arg | ERR range | ERR long
@@ -32,7 +33,7 @@
 
 #include "rigiq_logic.h"
 
-#define RIGIQ_FW_VERSION "0.2.0"
+#define RIGIQ_FW_VERSION "0.3.0-dev"
 #define RIGIQ_FW_DATE __DATE__
 
 /* Line terminator of everything the device sends. */
@@ -51,6 +52,7 @@
 /* ---- Host-controlled runtime state ---- */
 
 typedef struct {
+    rigiq_sel_t input;   /* requested receive source, never a direct GPIO write */
     bool swtx;           /* software TX asserted (may have expired, see below) */
     uint16_t swtx_tick;  /* tick of the last "TX 1" */
     uint16_t hang_ms;    /* runtime hang time, RAM only */
@@ -59,12 +61,16 @@ typedef struct {
 /* Default hang time for the CW jumper (true = closed): 30 ms, else 200 ms. */
 uint16_t rigiq_default_hang_ms(bool cw_hang);
 
-void rigiq_ctl_init(rigiq_ctl_t *c, uint16_t default_hang_ms);
+void rigiq_ctl_init(rigiq_ctl_t *c, uint16_t default_hang_ms, rigiq_sel_t input);
 
 /* True while software TX is asserted. Applies the expiry: call it every
  * control pass with the current tick. Safe against 16-bit tick wrap as long
  * as it is called at least once per minute (the tick wraps every ~64 s). */
 bool rigiq_ctl_swtx_active(rigiq_ctl_t *c, uint16_t now);
+
+/* Apply all pending requests once per loop. A source change starts
+ * a fresh quiet interval. Read ctl->swtx after this step for status. */
+rigiq_sel_t rigiq_ctl_step(rigiq_state_t *st, rigiq_ctl_t *ctl, bool hw_tx, uint16_t now);
 
 /* ---- Status ---- */
 

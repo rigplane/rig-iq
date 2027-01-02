@@ -6,6 +6,13 @@
   "Pdiss_pair_W": 0.284,
   "Iavg_diode": 0.086
  },
+ "n1_54": {
+  "P_total_dBm": 16.466,
+  "Vpk": 2.005,
+  "Ipk_diode": 0.277,
+  "Pdiss_pair_W": 0.284,
+  "Iavg_diode": 0.086
+ },
  "n1_144": {
   "P_total_dBm": 16.684,
   "Vpk": 2.08,
@@ -21,24 +28,31 @@
   "Iavg_diode": 0.086
  },
  "n2_1.8": {
-  "P_total_dBm": 12.969,
+  "P_total_dBm": 12.968,
   "Vpk": 1.292,
-  "Ipk_diode": 0.076,
-  "Pdiss_pair_W": 0.052,
-  "Iavg_diode": 0.024
+  "Ipk_diode": 0.152,
+  "Pdiss_pair_W": 0.104,
+  "Iavg_diode": 0.047
+ },
+ "n2_54": {
+  "P_total_dBm": 12.993,
+  "Vpk": 1.299,
+  "Ipk_diode": 0.152,
+  "Pdiss_pair_W": 0.104,
+  "Iavg_diode": 0.047
  },
  "n2_144": {
   "P_total_dBm": 13.139,
   "Vpk": 1.341,
-  "Ipk_diode": 0.076,
-  "Pdiss_pair_W": 0.052,
-  "Iavg_diode": 0.024
+  "Ipk_diode": 0.152,
+  "Pdiss_pair_W": 0.104,
+  "Iavg_diode": 0.047
  },
  "n2_450": {
   "P_total_dBm": 14.455,
   "Vpk": 1.777,
-  "Ipk_diode": 0.076,
-  "Pdiss_pair_W": 0.052,
-  "Iavg_diode": 0.024
+  "Ipk_diode": 0.152,
+  "Pdiss_pair_W": 0.104,
+  "Iavg_diode": 0.048
  }
 }

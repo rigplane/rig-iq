@@ -37,7 +37,7 @@ typedef struct {
 static void dev_init(dev_t_ *d)
 {
     rigiq_cmd_init(&d->p);
-    rigiq_ctl_init(&d->ctl, 200);
+    rigiq_ctl_init(&d->ctl, 200, RIGIQ_SEL_TAP);
     d->want_status = false;
     d->out[0] = '\0';
 }
@@ -304,7 +304,7 @@ static void test_nul_means_lost_data(void)
 static void test_swtx_expiry(void)
 {
     rigiq_ctl_t c;
-    rigiq_ctl_init(&c, 200);
+    rigiq_ctl_init(&c, 200, RIGIQ_SEL_TAP);
 
     CHECK(TO_TICKS == 2048);
     CHECK(!rigiq_ctl_swtx_active(&c, 0));
@@ -370,30 +370,23 @@ static void test_swtx_explicit_off(void)
 
 /* ---- software TX through the control logic, as main() combines them ---- */
 
-/* One control pass exactly as in main(): sw TX OR hardware TX into rigiq_step(). */
-static rigiq_sel_t control_pass(rigiq_state_t *st, rigiq_ctl_t *ctl, bool hw_tx, uint16_t now)
-{
-    bool sw = rigiq_ctl_swtx_active(ctl, now);
-    return rigiq_step(st, hw_tx || sw, now);
-}
-
 static void test_swtx_isolates_and_hang_follows(void)
 {
     rigiq_state_t st;
     rigiq_ctl_t ctl;
     rigiq_init(&st, rigiq_make_cfg(false, false), 0); /* TAP, 200 ms */
-    rigiq_ctl_init(&ctl, 200);
+    rigiq_ctl_init(&ctl, 200, st.cfg.input);
     uint16_t hang = st.cfg.hang_ticks;
 
     /* Quiet receive: connected. */
-    CHECK(control_pass(&st, &ctl, false, 1000) == RIGIQ_SEL_TAP);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, 1000) == RIGIQ_SEL_TAP);
 
     /* Host says TX 1 at tick 2000 (no hardware TX at all). */
     ctl.swtx = true;
     ctl.swtx_tick = 2000;
     uint16_t last = 2000;
     for (uint16_t t = 2000; t < 2000 + TO_TICKS; t++) {
-        CHECK(control_pass(&st, &ctl, false, t) == RIGIQ_SEL_NONE);
+        CHECK(rigiq_ctl_step(&st, &ctl, false, t) == RIGIQ_SEL_NONE);
         last = t;
     }
     CHECK(last == 2000 + TO_TICKS - 1);
@@ -402,9 +395,9 @@ static void test_swtx_isolates_and_hang_follows(void)
      * assertion, then the SDR is reconnected. */
     uint16_t t_exp = 2000 + TO_TICKS;
     CHECK(!rigiq_ctl_swtx_active(&ctl, t_exp));
-    CHECK(control_pass(&st, &ctl, false, t_exp) == RIGIQ_SEL_NONE);
-    CHECK(control_pass(&st, &ctl, false, (uint16_t)(last + hang - 1)) == RIGIQ_SEL_NONE);
-    CHECK(control_pass(&st, &ctl, false, (uint16_t)(last + hang)) == RIGIQ_SEL_TAP);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, t_exp) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, (uint16_t)(last + hang - 1)) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, (uint16_t)(last + hang)) == RIGIQ_SEL_TAP);
 }
 
 static void test_swtx_release_applies_hang(void)
@@ -412,20 +405,20 @@ static void test_swtx_release_applies_hang(void)
     rigiq_state_t st;
     rigiq_ctl_t ctl;
     rigiq_init(&st, rigiq_make_cfg(true, true), 0); /* RXANT, 30 ms */
-    rigiq_ctl_init(&ctl, 30);
+    rigiq_ctl_init(&ctl, 30, st.cfg.input);
     uint16_t hang = st.cfg.hang_ticks;
 
-    CHECK(control_pass(&st, &ctl, false, 500) == RIGIQ_SEL_RXANT);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, 500) == RIGIQ_SEL_RXANT);
     ctl.swtx = true;
     ctl.swtx_tick = 600;
     /* The real loop passes every tick or faster; model one pass per tick. */
     for (uint16_t t = 600; t < 700; t++) {
-        CHECK(control_pass(&st, &ctl, false, t) == RIGIQ_SEL_NONE);
+        CHECK(rigiq_ctl_step(&st, &ctl, false, t) == RIGIQ_SEL_NONE);
     }
     ctl.swtx = false; /* TX 0 arrives at tick 700; last assertion was tick 699 */
-    CHECK(control_pass(&st, &ctl, false, 700) == RIGIQ_SEL_NONE);
-    CHECK(control_pass(&st, &ctl, false, (uint16_t)(699 + hang - 1)) == RIGIQ_SEL_NONE);
-    CHECK(control_pass(&st, &ctl, false, (uint16_t)(699 + hang)) == RIGIQ_SEL_RXANT);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, 700) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, (uint16_t)(699 + hang - 1)) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, (uint16_t)(699 + hang)) == RIGIQ_SEL_RXANT);
 }
 
 static void test_hardware_tx_always_wins(void)
@@ -433,34 +426,78 @@ static void test_hardware_tx_always_wins(void)
     rigiq_state_t st;
     rigiq_ctl_t ctl;
     rigiq_init(&st, rigiq_make_cfg(false, false), 0);
-    rigiq_ctl_init(&ctl, 200);
+    rigiq_ctl_init(&ctl, 200, st.cfg.input);
 
     /* Software TX never asserted, expired or explicitly released: hardware TX
      * still isolates in every case. */
-    CHECK(control_pass(&st, &ctl, false, 1000) == RIGIQ_SEL_TAP);
-    CHECK(control_pass(&st, &ctl, true, 1001) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, 1000) == RIGIQ_SEL_TAP);
+    CHECK(rigiq_ctl_step(&st, &ctl, true, 1001) == RIGIQ_SEL_NONE);
 
     ctl.swtx = true;
     ctl.swtx_tick = 2000;
-    CHECK(control_pass(&st, &ctl, true, 2000) == RIGIQ_SEL_NONE); /* both */
-    CHECK(control_pass(&st, &ctl, true, (uint16_t)(2000 + TO_TICKS + 5)) == RIGIQ_SEL_NONE); /* sw expired */
+    CHECK(rigiq_ctl_step(&st, &ctl, true, 2000) == RIGIQ_SEL_NONE); /* both */
+    CHECK(rigiq_ctl_step(&st, &ctl, true, (uint16_t)(2000 + TO_TICKS + 5)) == RIGIQ_SEL_NONE); /* sw expired */
     ctl.swtx = false;
-    CHECK(control_pass(&st, &ctl, true, 6000) == RIGIQ_SEL_NONE); /* sw released */
+    CHECK(rigiq_ctl_step(&st, &ctl, true, 6000) == RIGIQ_SEL_NONE); /* sw released */
 
     /* While either source says TX, whatever the sequence, the result is
      * NONE; never TAP/RXANT. Exhaustive over a short pattern. */
     rigiq_init(&st, rigiq_make_cfg(false, true), 0);
-    rigiq_ctl_init(&ctl, 200);
-    CHECK(control_pass(&st, &ctl, false, 500) == RIGIQ_SEL_RXANT);
+    rigiq_ctl_init(&ctl, 200, st.cfg.input);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, 500) == RIGIQ_SEL_RXANT);
     for (unsigned pat = 0; pat < 256; pat++) {
         bool hw = pat & 1u, sw = (pat >> 1) & 1u;
         ctl.swtx = sw;
         ctl.swtx_tick = (uint16_t)(pat * 7u);
-        rigiq_sel_t r = control_pass(&st, &ctl, hw, (uint16_t)(pat * 7u));
+        rigiq_sel_t r = rigiq_ctl_step(&st, &ctl, hw, (uint16_t)(pat * 7u));
         if (hw || sw) {
             CHECK(r == RIGIQ_SEL_NONE);
         }
     }
+}
+
+static void test_rx_input(void)
+{
+    dev_t_ d;
+    rigiq_state_t s;
+    dev_init(&d);
+    rigiq_init(&s, rigiq_make_cfg(false, false), 0);
+    const uint16_t hang = s.cfg.hang_ticks;
+    CHECK_STR(dev_cmd(&d, "RX"), "OK RX TAP\n");
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 500) == RIGIQ_SEL_TAP);
+    dev_send(&d, "RX RXANT\nRX TAP\n");
+    CHECK_STR(d.out, "OK RX TAP\nOK RX RXANT\nOK RX TAP\n");
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 501) == RIGIQ_SEL_TAP);
+    CHECK_STR(dev_cmd(&d, "rx RxAnt"), "OK RX RXANT\n");
+    CHECK_STR(dev_cmd(&d, "RX TAP extra"), "ERR arg\n");
+    CHECK_STR(dev_cmd(&d, "RX NONE"), "ERR arg\n");
+    CHECK_STR(dev_cmd(&d, "RX"), "OK RX RXANT\n");
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 600) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 600 + hang - 1) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 600 + hang) == RIGIQ_SEL_RXANT);
+    CHECK_STR(dev_cmd(&d, "RX RXANT"), "OK RX RXANT\n");
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 1000) == RIGIQ_SEL_RXANT);
+    /* TX wins even with a source change and explicit host release. */
+    dev_send_at(&d, "TX 1\nRX TAP\n", 12, 1100);
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 1100) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 1500) == RIGIQ_SEL_NONE);
+    CHECK_STR(dev_cmd(&d, "TX 0"), "OK TX 0\n");
+    CHECK(rigiq_ctl_step(&s, &d.ctl, true, 2000) == RIGIQ_SEL_NONE);
+    CHECK_STR(dev_cmd(&d, "RX RXANT"), "OK RX RXANT\n");
+    CHECK(rigiq_ctl_step(&s, &d.ctl, true, 65530) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, hang - 7) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, hang - 6) == RIGIQ_SEL_RXANT);
+    d.ctl.input = (rigiq_sel_t)99;
+    CHECK_STR(dev_cmd(&d, "RX"), "ERR arg\n");
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 300) == RIGIQ_SEL_NONE);
+    /* A reset reloads the jumper, including when RXANT is the boot source. */
+    rigiq_init(&s, rigiq_make_cfg(false, true), 500);
+    rigiq_ctl_init(&d.ctl, 200, s.cfg.input);
+    CHECK_STR(dev_cmd(&d, "RX"), "OK RX RXANT\n");
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 500) == RIGIQ_SEL_NONE);
+    CHECK_STR(dev_cmd(&d, "RX TAP"), "OK RX TAP\n");
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 600) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&s, &d.ctl, false, 600 + hang) == RIGIQ_SEL_TAP);
 }
 
 static void test_runtime_hang_changes_reconnect_time(void)
@@ -473,17 +510,17 @@ static void test_runtime_hang_changes_reconnect_time(void)
     dev_init(&d);
     ctl = d.ctl;
 
-    CHECK(control_pass(&st, &ctl, false, 1000) == RIGIQ_SEL_TAP);
+    CHECK(rigiq_ctl_step(&st, &ctl, false, 1000) == RIGIQ_SEL_TAP);
 
     /* HANG 50 as main() applies it. */
     dev_cmd(&d, "HANG 50");
     CHECK(d.ctl.hang_ms == 50);
-    st.cfg.hang_ticks = RIGIQ_MS_TO_TICKS(d.ctl.hang_ms);
+    CHECK(rigiq_ctl_step(&st, &d.ctl, false, 1500) == RIGIQ_SEL_TAP);
     CHECK(st.cfg.hang_ticks == 52); /* 50 ms at 1024 Hz, rounded up */
 
-    CHECK(control_pass(&st, &d.ctl, true, 2000) == RIGIQ_SEL_NONE);
-    CHECK(control_pass(&st, &d.ctl, false, 2000 + 51) == RIGIQ_SEL_NONE);
-    CHECK(control_pass(&st, &d.ctl, false, 2000 + 52) == RIGIQ_SEL_TAP);
+    CHECK(rigiq_ctl_step(&st, &d.ctl, true, 2000) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&st, &d.ctl, false, 2000 + 51) == RIGIQ_SEL_NONE);
+    CHECK(rigiq_ctl_step(&st, &d.ctl, false, 2000 + 52) == RIGIQ_SEL_TAP);
 
     /* Extremes map to the tick counts the 16-bit logic can hold. */
     CHECK(RIGIQ_MS_TO_TICKS(RIGIQ_HANG_MIN_MS) == 11);
@@ -640,6 +677,7 @@ int main(void)
     test_swtx_release_applies_hang();
     test_hardware_tx_always_wins();
     test_runtime_hang_changes_reconnect_time();
+    test_rx_input();
     test_report_policy();
     test_report_idle_one_per_second();
     test_avg();

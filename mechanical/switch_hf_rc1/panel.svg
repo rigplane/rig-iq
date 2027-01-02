@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 218" width="1308" height="1308">
+<title>rig-iq HF switch and a detachable four-path RF fixture</title>
+<desc>The larger panel exceeds the 100 mm limit. Its board includes a routed relay. The smaller uses a proposed relay position on an earlier outline.</desc>
+<rect x="0" y="0" width="218" height="218" fill="#f6f8fa"/>
+<text x="10" y="10" fill="#102e40" font-size="5.7" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">rig-iq   /   HF switch + RF3 test fixture</text>
+<text x="208" y="9.5" fill="#426175" font-size="2.7" font-weight="700" text-anchor="end" font-family="Arial, sans-serif">ENVELOPE STUDY   /   [EST]   /   mm</text>
+<text x="10" y="16" fill="#426175" font-size="2.9" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Identical scale    ·    shaded shapes mark selected courtyards only    ·    no fabrication data</text>
+<text x="10" y="25" fill="#102e40" font-size="3.9" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">RC1 target    /    80 × 100</text>
+<g transform="translate(10 29)">
+<rect x="0" y="0" width="80" height="6" fill="#c0cdd8"/>
+<circle cx="4" cy="3" r="1" fill="#ffffff"/>
+<circle cx="76" cy="3" r="1" fill="#ffffff"/>
+<rect x="0" y="94" width="80" height="6" fill="#c0cdd8"/>
+<circle cx="4" cy="97" r="1" fill="#ffffff"/>
+<circle cx="76" cy="97" r="1" fill="#ffffff"/>
+<circle cx="12" cy="3.85" r="1" fill="#ffffff"/>
+<circle cx="12" cy="3.85" r="0.5" fill="#102e40"/>
+<circle cx="68" cy="3.85" r="1" fill="#ffffff"/>
+<circle cx="68" cy="3.85" r="0.5" fill="#102e40"/>
+<circle cx="12" cy="96.15" r="1" fill="#ffffff"/>
+<circle cx="12" cy="96.15" r="0.5" fill="#102e40"/>
+<rect x="5" y="6" width="4" height="2" fill="#ad691c"/>
+<rect x="38" y="6" width="4" height="2" fill="#ad691c"/>
+<rect x="71" y="6" width="4" height="2" fill="#ad691c"/>
+<rect x="5" y="34" width="4" height="2" fill="#ad691c"/>
+<rect x="38" y="34" width="4" height="2" fill="#ad691c"/>
+<rect x="71" y="34" width="4" height="2" fill="#ad691c"/>
+<rect x="3" y="92" width="4" height="2" fill="#ad691c"/>
+<rect x="29" y="92" width="4" height="2" fill="#ad691c"/>
+<rect x="59" y="92" width="4" height="2" fill="#ad691c"/>
+<rect x="74.7" y="92" width="4" height="2" fill="#ad691c"/>
+<rect x="0" y="8" width="80" height="26" fill="#d6eee7"/>
+<rect x="10.5" y="8" width="8" height="6" fill="#087669"/>
+<rect x="10.5" y="28" width="8" height="6" fill="#087669"/>
+<text x="14.5" y="20" fill="#087669" font-size="4" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">A</text>
+<text x="14.5" y="24.5" fill="#102e40" font-size="2.5" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">THRU</text>
+<rect x="27.5" y="8" width="8" height="6" fill="#087669"/>
+<rect x="27.5" y="28" width="8" height="6" fill="#087669"/>
+<text x="31.5" y="20" fill="#087669" font-size="4" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">B</text>
+<text x="31.5" y="24.5" fill="#102e40" font-size="2.5" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">BAT15</text>
+<rect x="44.5" y="8" width="8" height="6" fill="#087669"/>
+<rect x="44.5" y="28" width="8" height="6" fill="#087669"/>
+<text x="48.5" y="20" fill="#087669" font-size="4" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">C</text>
+<text x="48.5" y="24.5" fill="#102e40" font-size="2.5" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">1.5 Ω</text>
+<rect x="61.5" y="8" width="8" height="6" fill="#087669"/>
+<rect x="61.5" y="28" width="8" height="6" fill="#087669"/>
+<text x="65.5" y="20" fill="#087669" font-size="4" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">D</text>
+<text x="65.5" y="24.5" fill="#102e40" font-size="2.5" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">0 Ω</text>
+<rect x="0" y="36" width="80" height="56" fill="#102e40"/>
+<rect x="0.9" y="36.9" width="2.2" height="2.2" fill="#345467"/>
+<rect x="8.68" y="83.03" width="10.64" height="9.42" fill="#799bae"/>
+<rect x="72.55" y="56.55" width="6.9" height="6.9" fill="#345467"/>
+<rect x="76.9" y="36.9" width="2.2" height="2.2" fill="#345467"/>
+<rect x="74.35" y="42.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="0.55" y="56.55" width="6.9" height="6.9" fill="#345467"/>
+<rect x="16.55" y="36.55" width="6.9" height="6.9" fill="#345467"/>
+<rect x="74.35" y="82.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="10" y="53.6" width="22" height="18" fill="#345467"/>
+<rect x="0" y="42.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="70.4" y="89.4" width="2.2" height="2.2" fill="#345467"/>
+<rect x="74.35" y="69.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="56.55" y="36.55" width="6.9" height="6.9" fill="#345467"/>
+<rect x="33" y="38.4" width="22" height="18" fill="#345467"/>
+<rect x="62.35" y="60.75" width="9.3" height="10.5" fill="#f0b759"/>
+<text x="67" y="67" fill="#102e40" font-size="2.9" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">K*</text>
+<text x="28" y="69" fill="#ffffff" font-size="4.6" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">80 × 56</text>
+<text x="28" y="75" fill="#d4e4ee" font-size="3" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Rev 0.6 outline</text>
+</g>
+<text x="108" y="25" fill="#9c4212" font-size="3.9" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">Over limit · reference only    /    100 × 144</text>
+<g transform="translate(108 29)">
+<rect x="0" y="0" width="100" height="6" fill="#c0cdd8"/>
+<circle cx="4" cy="3" r="1" fill="#ffffff"/>
+<circle cx="96" cy="3" r="1" fill="#ffffff"/>
+<rect x="0" y="138" width="100" height="6" fill="#c0cdd8"/>
+<circle cx="4" cy="141" r="1" fill="#ffffff"/>
+<circle cx="96" cy="141" r="1" fill="#ffffff"/>
+<circle cx="12" cy="3.85" r="1" fill="#ffffff"/>
+<circle cx="12" cy="3.85" r="0.5" fill="#102e40"/>
+<circle cx="88" cy="3.85" r="1" fill="#ffffff"/>
+<circle cx="88" cy="3.85" r="0.5" fill="#102e40"/>
+<circle cx="12" cy="140.15" r="1" fill="#ffffff"/>
+<circle cx="12" cy="140.15" r="0.5" fill="#102e40"/>
+<rect x="8" y="6" width="4" height="2" fill="#ad691c"/>
+<rect x="48" y="6" width="4" height="2" fill="#ad691c"/>
+<rect x="88" y="6" width="4" height="2" fill="#ad691c"/>
+<rect x="8" y="34" width="4" height="2" fill="#ad691c"/>
+<rect x="48" y="34" width="4" height="2" fill="#ad691c"/>
+<rect x="88" y="34" width="4" height="2" fill="#ad691c"/>
+<rect x="8" y="136" width="4" height="2" fill="#ad691c"/>
+<rect x="38" y="136" width="4" height="2" fill="#ad691c"/>
+<rect x="68" y="136" width="4" height="2" fill="#ad691c"/>
+<rect x="93" y="136" width="4" height="2" fill="#ad691c"/>
+<rect x="0" y="8" width="100" height="26" fill="#d6eee7"/>
+<rect x="16" y="8" width="8" height="6" fill="#087669"/>
+<rect x="16" y="28" width="8" height="6" fill="#087669"/>
+<text x="20" y="20" fill="#087669" font-size="4" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">A</text>
+<text x="20" y="24.5" fill="#102e40" font-size="2.5" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">THRU</text>
+<rect x="36" y="8" width="8" height="6" fill="#087669"/>
+<rect x="36" y="28" width="8" height="6" fill="#087669"/>
+<text x="40" y="20" fill="#087669" font-size="4" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">B</text>
+<text x="40" y="24.5" fill="#102e40" font-size="2.5" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">BAT15</text>
+<rect x="56" y="8" width="8" height="6" fill="#087669"/>
+<rect x="56" y="28" width="8" height="6" fill="#087669"/>
+<text x="60" y="20" fill="#087669" font-size="4" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">C</text>
+<text x="60" y="24.5" fill="#102e40" font-size="2.5" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">1.5 Ω</text>
+<rect x="76" y="8" width="8" height="6" fill="#087669"/>
+<rect x="76" y="28" width="8" height="6" fill="#087669"/>
+<text x="80" y="20" fill="#087669" font-size="4" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">D</text>
+<text x="80" y="24.5" fill="#102e40" font-size="2.5" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">0 Ω</text>
+<rect x="0" y="36" width="100" height="100" fill="#102e40"/>
+<rect x="41" y="38.4" width="22" height="18" fill="#345467"/>
+<rect x="76.55" y="36.35" width="6.9" height="6.9" fill="#345467"/>
+<rect x="0" y="42.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="82.05" y="113.05" width="5.9" height="5.9" fill="#345467"/>
+<rect x="0.9" y="36.9" width="2.2" height="2.2" fill="#345467"/>
+<rect x="13" y="52.6" width="22" height="18" fill="#345467"/>
+<rect x="94.35" y="54.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="16.55" y="36.35" width="6.9" height="6.9" fill="#345467"/>
+<rect x="82.05" y="71.55" width="5.9" height="5.9" fill="#345467"/>
+<rect x="94.35" y="126.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="30.05" y="71.55" width="5.9" height="5.9" fill="#345467"/>
+<rect x="96.9" y="36.9" width="2.2" height="2.2" fill="#345467"/>
+<rect x="0" y="105.68" width="8.97" height="10.64" fill="#799bae"/>
+<rect x="86.9" y="132.9" width="2.2" height="2.2" fill="#345467"/>
+<rect x="0" y="91.75" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="94.35" y="42.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="94.35" y="65.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="0" y="74.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="10.35" y="88.65" width="9.3" height="10.5" fill="#f0b759"/>
+<rect x="0" y="126.25" width="5.65" height="7.5" fill="#799bae"/>
+<rect x="0.75" y="117.05" width="6.9" height="6.9" fill="#345467"/>
+<rect x="92.35" y="108.55" width="6.9" height="6.9" fill="#345467"/>
+<text x="15" y="94.9" fill="#102e40" font-size="2.9" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">K</text>
+<text x="50" y="78" fill="#ffffff" font-size="4.8" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif">100 × 100</text>
+<text x="50" y="85" fill="#d4e4ee" font-size="3" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif">Rev 0.7 layout</text>
+</g>
+<text x="10" y="138" fill="#102e40" font-size="3.5" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">K*   /   Relay space only</text>
+<text x="10" y="143" fill="#426175" font-size="2.8" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Move K1001 and its driver to the compact board.</text>
+<text x="10" y="151" fill="#102e40" font-size="3.5" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">K   /   Existing relay · reference only</text>
+<text x="10" y="156" fill="#426175" font-size="2.8" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">The larger panel exceeds the 100 × 100 mm limit.</text>
+<text x="10" y="164" fill="#102e40" font-size="3.5" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">Main board alone   /   80 × 72 mm with rails</text>
+<text x="10" y="169" fill="#426175" font-size="2.8" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Separate fixture option   /   80 × 26 mm or 80 × 42 mm</text>
+<rect x="10" y="179" width="198" height="0.3" fill="#b9ccd3"/>
+<text x="10" y="186" fill="#087669" font-size="3.1" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">A   /   Through</text>
+<text x="10" y="192" fill="#426175" font-size="2.7" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Low-level reference</text>
+<text x="60" y="186" fill="#087669" font-size="3.1" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">B   /   Control</text>
+<text x="60" y="192" fill="#426175" font-size="2.7" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">4 × BAT15 + link</text>
+<text x="110" y="186" fill="#087669" font-size="3.1" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">C   /   Split</text>
+<text x="110" y="192" fill="#426175" font-size="2.7" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">3 × BAT54S + 120 nH + 1.5 Ω</text>
+<text x="166" y="186" fill="#087669" font-size="3.1" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">D   /   Split</text>
+<text x="166" y="192" fill="#426175" font-size="2.7" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">3 × BAT54S + 120 nH + 0 Ω</text>
+<text x="10" y="204" fill="#426175" font-size="2.9" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">TOP VIEW    /    Detach the fixture as one piece. Fit edge launches after trimming the tabs.</text>
+<text x="10" y="210" fill="#426175" font-size="2.7" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Use a terminated test setup. The through path has no limiter. Panel and protection qualification remain open.</text>
+</svg>

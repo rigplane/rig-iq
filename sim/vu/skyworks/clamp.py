@@ -3,11 +3,14 @@ Source: Thevenin EMF 2*Vt behind 50 ohm (Vt = sqrt(2*50*Pavs)); load 50 ohm.  Op
 import numpy as np, re
 from models import *
 
-def net_clamp(chip, pkg, n=1, relay=None, extra=""):
+def net_clamp(chip, pkg, n=1, relay=None, extra="", pair_models=None):
     pk = dict(PKG[pkg]); s = [model_card(chip, "DCL")]
+    if pair_models is not None and len(pair_models) != n:
+        raise ValueError("Provide one diode model per pair")
     for k in range(n):
-        s += [f"Lca{k} n a{k} {pk['L']:.4g}", f"Dca{k} a{k} g DCL", f"Cca{k} a{k} g {pk['Cp']:.4g}",
-              f"Lcb{k} n b{k} {pk['L']:.4g}", f"Dcb{k} g b{k} DCL", f"Ccb{k} g b{k} {pk['Cp']:.4g}"]
+        diode = pair_models[k] if pair_models is not None else "DCL"
+        s += [f"Lca{k} n a{k} {pk['L']:.4g}", f"Dca{k} a{k} g {diode}", f"Cca{k} a{k} g {pk['Cp']:.4g}",
+              f"Lcb{k} n b{k} {pk['L']:.4g}", f"Dcb{k} g b{k} {diode}", f"Ccb{k} g b{k} {pk['Cp']:.4g}"]
     s.append(f"Lg g 0 {LBOARD/ n:.4g}")
     if relay == "open":   s += ["Lrl n rr 5n", "Crl rr 0 0.4p"]               # NC contact open: 0.4 pF to ground through 5 nH
     if relay == "closed": s += ["Lrl n rr 5n", "Rrl rr 0 0.05"]               # NC contact closed: <=5 nH, 50 mohm
@@ -45,11 +48,16 @@ def large(chip, pkg, f, pdbm, n=1, relay=None, tag="lg", ncyc=40, nlast=12, npts
     v1 = np.hypot(2 * np.mean(v * np.sin(th)), 2 * np.mean(v * np.cos(th)))
     v3 = np.hypot(2 * np.mean(v * np.sin(3 * th)), 2 * np.mean(v * np.cos(3 * th)))
     ptot = np.mean(v ** 2) / 50
+    # i(Lca0) and i(Lcb0) are two signed branch currents of ONE pair.
+    # ngspice has already split the shunt current between parallel pairs.
+    # The lead currents include displacement current. Power is the cycle
+    # average at the pair terminals for the symmetric, steady-state model.
     pclamp_pair = float(np.mean(v * (ia + ib)))
     dbm = lambda p: 10 * np.log10(max(p, 1e-30) * 1e3)
     d = dict(P_in_dBm=pdbm, P_fund_dBm=dbm(v1 ** 2 / 100), P_total_dBm=dbm(ptot), Vpk=float(np.abs(v).max()),
-             H3_dBc=float(20 * np.log10(max(v3, 1e-12) / v1)), Ipk_diode=float(max(np.abs(ia).max(), np.abs(ib).max()) / n),
-             Pdiss_pair_W=pclamp_pair / n, Iavg_diode=float(np.mean(np.maximum(ia, 0)) / n), Idc_check=float(np.mean(ia + ib) / n), IL_dB=float(pdbm - dbm(v1 ** 2 / 100)))
+             H3_dBc=float(20 * np.log10(max(v3, 1e-12) / v1)), Ipk_diode=float(max(np.abs(ia).max(), np.abs(ib).max())),
+             Pdiss_pair_W=pclamp_pair, Iavg_diode=float(np.mean(np.maximum(ia, 0))),
+             Idc_check=float(np.mean(ia + ib)), IL_dB=float(pdbm - dbm(v1 ** 2 / 100)))
     return d
 
 def im3(chip, pkg, f1, ptone_dbm, n=1, df=0.5e6, tag="im", relay=None, npts=64):

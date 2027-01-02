@@ -7,9 +7,10 @@ uint16_t rigiq_default_hang_ms(bool cw_hang)
     return (uint16_t)(cw_hang ? RIGIQ_HANG_SHORT_MS : RIGIQ_HANG_LONG_MS);
 }
 
-void rigiq_ctl_init(rigiq_ctl_t *c, uint16_t default_hang_ms)
+void rigiq_ctl_init(rigiq_ctl_t *c, uint16_t default_hang_ms, rigiq_sel_t input)
 {
     c->swtx = false;
+    c->input = input;
     c->swtx_tick = 0;
     c->hang_ms = default_hang_ms;
 }
@@ -20,6 +21,20 @@ bool rigiq_ctl_swtx_active(rigiq_ctl_t *c, uint16_t now)
         c->swtx = false; /* host stopped refreshing: fall back to hardware TX only */
     }
     return c->swtx;
+}
+
+rigiq_sel_t rigiq_ctl_step(rigiq_state_t *st, rigiq_ctl_t *ctl, bool hw_tx, uint16_t now)
+{
+    bool sw_tx = rigiq_ctl_swtx_active(ctl, now);
+    bool valid = ctl->input == RIGIQ_SEL_TAP || ctl->input == RIGIQ_SEL_RXANT;
+    bool changed = st->cfg.input != ctl->input;
+
+    st->cfg.hang_ticks = RIGIQ_MS_TO_TICKS(ctl->hang_ms);
+    if (valid && changed) {
+        st->cfg.input = ctl->input;
+    }
+    /* Break before make. Neither RX command can release hardware or software TX. */
+    return rigiq_step(st, hw_tx || sw_tx || !valid || changed, now);
 }
 
 /* ---- Tiny bounded string writer (no libc) ---- */
@@ -298,6 +313,19 @@ static size_t execute(char *line, rigiq_ctl_t *ctl, uint16_t now, char *out, siz
             return reply_str(out, cap, "OK TX 0");
         }
         return reply_str(out, cap, "ERR arg");
+    }
+    if (tok_is(tok[0], "rx")) {
+        if (ntok == 2 && tok_is(tok[1], "tap")) {
+            ctl->input = RIGIQ_SEL_TAP;
+        } else if (ntok == 2 && tok_is(tok[1], "rxant")) {
+            ctl->input = RIGIQ_SEL_RXANT;
+        } else if (ntok != 1) {
+            return reply_str(out, cap, "ERR arg");
+        }
+        if (ctl->input != RIGIQ_SEL_TAP && ctl->input != RIGIQ_SEL_RXANT) {
+            return reply_str(out, cap, "ERR arg");
+        }
+        return reply_str(out, cap, ctl->input == RIGIQ_SEL_RXANT ? "OK RX RXANT" : "OK RX TAP");
     }
     if (tok_is(tok[0], "hang")) {
         uint32_t v;

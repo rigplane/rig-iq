@@ -10,6 +10,7 @@ import gen_rev07_sch as G
 import rev07_design as D
 
 PRJ = G.PRJ
+NAME = 'rig-iq-rev07'
 F, I1, I2, B = 0, 1, 2, 3
 LAYER_NAME = {F: 'F.Cu', I1: 'In1.Cu', I2: 'In2.Cu', B: 'B.Cu'}
 ALL = frozenset((F, I1, I2, B))
@@ -252,7 +253,7 @@ def overlap(a, b):
 # ------------------------------------------------------------------ netlist
 def read_fields():
     """ref -> {symbol field: value} (footprints must carry them for schematic parity)"""
-    tree = G.parse((PRJ / 'output' / 'rig-iq-rev07.net').read_text())
+    tree = G.parse((PRJ / 'output' / (NAME + '.net')).read_text())
     out = {}
     for c in G.kids(G.kid(tree, 'components'), 'comp'):
         fields = G.kid(c, 'fields')
@@ -264,7 +265,7 @@ def read_fields():
 
 def read_netlist():
     """(ref, pin) -> full net name, ref -> (sheet path uuids, symbol uuid), from the exported KiCad netlist."""
-    tree = G.parse((PRJ / 'output' / 'rig-iq-rev07.net').read_text())
+    tree = G.parse((PRJ / 'output' / (NAME + '.net')).read_text())
     comps = {}
     for c in G.kids(G.kid(tree, 'components'), 'comp'):
         ref = str(G.kid(c, 'ref')[1])

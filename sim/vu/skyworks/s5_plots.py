@@ -24,13 +24,13 @@ for a in ax: a.grid(True, which="both", alpha=.3)
 plt.tight_layout(); plt.savefig("plots/s2_detector.png"); plt.close()
 # ---- clamp
 PW = c["powers"]; fig, ax = plt.subplots(1, 3, figsize=(16, 4.8), dpi=100)
-cc = {"HSMS-2860 pair (baseline)": "k", "SMS7630-005LF pair": "tab:red", "SMS7621-005LF pair": "tab:blue", "SMS7621-005LF 2 pairs parallel": "tab:cyan", "SMS7621-005LF 3 pairs parallel": "tab:purple", "BAT15-03W pair": "tab:green", "BAT62 pair": "tab:gray"}
+cc = {"HSMS-2860 pair (baseline)": "k", "SMS7630-005LF pair": "tab:red", "SMS7621-005LF pair": "tab:blue", "SMS7621-005LF 2 pairs parallel": "tab:cyan", "SMS7621-005LF 3 pairs parallel": "tab:purple", "BAT15-03W pair": "tab:green", "BAT15-03W 2 pairs parallel": "tab:orange", "BAT62 pair": "tab:gray"}
 for k, colr in cc.items():
     for a, fm in ((ax[0], "144"), (ax[1], "450")):
         r = c["large"][k + "|None"][fm]; a.plot(PW, [r[str(p)]["P_total_dBm"] for p in PW], color=colr, label=k)
 for a, fm in ((ax[0], "144"), (ax[1], "450")):
     a.plot(PW, PW, "k:", lw=.7); a.axhline(20, color="r", ls="--", lw=1); a.set_xlim(-10, 30); a.set_ylim(-10, 30); a.set_xlabel("available input [dBm]"); a.set_ylabel("power into 50 ohm load [dBm]")
-    a.set_title(f"Clamp output at {fm} MHz (red = +20 dBm PE42540 limit)")
+    a.set_title(f"Clamp output at {fm} MHz (red = +20 dBm port screen)")
 ax[0].legend(fontsize=6)
 for k, colr in cc.items():
     cv = c["ss"][k]["curve"]; ax[2].semilogx(cv["f_MHz"], cv["IL"], color=colr, label=k)

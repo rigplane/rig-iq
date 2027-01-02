@@ -3,6 +3,13 @@
 
 #include "ch32fun.h"
 #include "fsusb.h"
+#ifdef RIGIQ_RC1C_BENCH
+#include "hf_bench.h"
+static volatile bool trip = true;
+static volatile uint16_t pre_ready;
+static volatile bool pending_out;
+static void hf_trip(void);
+#endif
 
 /* How the USB PHY is configured for the supply voltage:
  *   0 = auto: fsusb.c measures VDD with the PVD (like the WCH ROM bootloader)
@@ -54,6 +61,13 @@ static void rx_push_packet(const uint8_t *d, unsigned len)
     uint16_t head = rx_head;
     unsigned free_bytes = RX_SIZE - (uint16_t)(head - rx_tail);
 
+#ifdef RIGIQ_RC1C_BENCH
+    if (trip || !usb_cdc_configured()) return;
+    if (free_bytes < len) {
+        hf_trip(); /* a dropped packet could have contained a disarm */
+        return;
+    }
+#endif
     if (rx_gap && free_bytes >= 1u) {
         rx_buf[head++ & (RX_SIZE - 1u)] = 0;
         free_bytes--;
@@ -66,6 +80,12 @@ static void rx_push_packet(const uint8_t *d, unsigned len)
     } else {
         rx_gap = true;
     }
+#ifdef RIGIQ_RC1C_BENCH
+    if (pending_out) {
+        pre_ready = (uint16_t)(head - rx_tail);
+        pending_out = false;
+    }
+#endif
     rx_head = head; /* publish last */
 }
 
@@ -89,9 +109,75 @@ size_t usb_cdc_read(uint8_t *dst, size_t max)
 static uint8_t tx_buf[TX_SIZE];
 static uint16_t tx_head, tx_tail;
 
+#ifdef RIGIQ_RC1C_BENCH
+/* Also inspect flags in the foreground for a bus change pending during
+ * the short interrupt-masked GPIO commit. Include repeated SET_CONFIGURATION. */
+static bool hf_pending(void)
+{
+    uint8_t flags = USBFS->INT_FG;
+    if (flags & (CRB_UIF_BUS_RST | CRB_UIF_SUSPEND)) return true;
+    return (flags & CRB_UIF_TRANSFER) && (USBFS->INT_ST & 0xbf) == 0xb0
+        && pUSBFS_SetupReqPak->bmRequestType == 0
+        && pUSBFS_SetupReqPak->bRequest == USB_SET_CONFIGURATION;
+}
+
+static void hf_trip(void)
+{
+    trip = true;
+    hf_isolate();
+    /* Cancel any queued bulk IN packet without changing the data toggle. */
+    UEP_CTRL_TX(EP_CDC_IN) = (UEP_CTRL_TX(EP_CDC_IN) & ~USBFS_UEP_T_RES_MASK)
+                           | USBFS_UEP_T_RES_NAK;
+    UEP_CTRL_LEN(EP_CDC_IN) = 0;
+    USBFSCTX.endpoints[EP_CDC_IN].busy = 0;
+}
+
+void hf_usb_irq(bool entering)
+{
+    if (hf_pending() || (!entering && !usb_cdc_configured())) hf_trip();
+}
+
+bool hf_usb_begin(void)
+{
+    if (usb_cdc_configured()) return true;
+    hf_trip();
+    rx_tail = rx_head;
+    tx_tail = tx_head;
+    rx_gap = false;
+    pre_ready = 0;
+    pending_out = false;
+    trip = false;
+    /* Always give the controller one offline pass, even if the bus came
+     * back before the main loop had a chance to run. */
+    return false;
+}
+
+void hf_usb_ready(void)
+{
+    pre_ready = (uint16_t)(rx_head - rx_tail);
+    /* An OUT can already be in hardware while the RX interrupt is masked. */
+    pending_out = (USBFS->INT_FG & CRB_UIF_TRANSFER)
+               && (USBFS->INT_ST & 0x3f) == EP_CDC_OUT;
+}
+
+/* Call once per byte taken from the queue, before feeding the parser. */
+bool hf_usb_fresh(void)
+{
+    if (!pre_ready) return true;
+    --pre_ready;
+    return false;
+}
+#endif
+
 bool usb_cdc_configured(void)
 {
+#ifdef RIGIQ_RC1C_BENCH
+    volatile struct _USBState *ctx = &USBFSCTX;
+    return !trip && ctx->USBFS_DevConfig == 1 && !(ctx->USBFS_DevSleepStatus & 2u)
+        && !(USBFS->MIS_ST & USBFS_UMS_SUSPEND) && !hf_pending();
+#else
     return *(volatile uint8_t *)&USBFSCTX.USBFS_DevConfig != 0;
+#endif
 }
 
 bool usb_cdc_write(const char *src, size_t n)
@@ -164,8 +250,23 @@ void HandleDataOut(struct _USBState *ctx, int endp, uint8_t *data, int len)
             }
         }
         ctx->USBFS_SetupReqLen = 0; /* lets the library ACK the status stage */
-    } else if (endp == EP_CDC_OUT && len > 0) {
-        rx_push_packet(data, (unsigned)len);
+    } else if (endp == EP_CDC_OUT) {
+#ifdef RIGIQ_RC1C_BENCH
+        /* The pinned X03x fsusb OUT path toggles EP2 unconditionally
+         * before calling us. Preserve the expected toggle on a retry
+         * and never splice a duplicate fragment into a command. */
+        if (!(USBFS->INT_ST & (CRB_UIS_TOG_OK >> 8))) {
+            pending_out = false;
+            UEP_CTRL_TX(EP_CDC_OUT) ^= USBFS_UEP_R_TOG;
+            return;
+        }
+        if (len == 0) pending_out = false;
+        if (len < 0 || len > (int)EP_SIZE) {
+            hf_trip();
+            return;
+        }
+#endif
+        if (len > 0) rx_push_packet(data, (unsigned)len);
     }
 }
 

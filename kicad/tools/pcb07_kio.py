@@ -153,7 +153,7 @@ def gr_rect(box, layer, kind, name):
             ['fill', 'no'], ['layer', Q(layer)], uid('rect', name)]
 
 
-def write_board(b):
+def write_board(b, *, standalone=False):
     layers = ['layers']
     for num, name, kind, alias in (
             (0, 'F.Cu', 'signal', None), (4, 'In1.Cu', 'power', None), (6, 'In2.Cu', 'power', None),
@@ -184,9 +184,10 @@ def write_board(b):
                      ['stroke', ['width', '0'], ['type', 'solid']], ['fill', 'yes'], ['layer', Q('F.SilkS')],
                      uid('pin1', ref)])
     tree.append(gr_rect((0, 0, b.W, b.H), 'Edge.Cuts', 'solid', 'outline'))
-    tree.append(gr_rect(DAUGHTER, 'Dwgs.User', 'dash', 'daughter'))
-    tree.append(board_text('Lite daughterboard outline, about 11 mm above the board',
-                           (DAUGHTER[0] + DAUGHTER[2]) / 2, DAUGHTER[1] + 1.5, 'Dwgs.User'))
+    if not standalone:
+        tree.append(gr_rect(DAUGHTER, 'Dwgs.User', 'dash', 'daughter'))
+        tree.append(board_text('Lite daughterboard outline, about 11 mm above the board',
+                               (DAUGHTER[0] + DAUGHTER[2]) / 2, DAUGHTER[1] + 1.5, 'Dwgs.User'))
     for text, x, y in L.TEXTS:
         tree.append(board_text(text, x, y))
     for ref, net, text, x, y, size, angle in tp_labels:
@@ -208,8 +209,12 @@ def write_board(b):
         tree.append(zone(b.full['GND'], layer, whole, 0, name, 0.25))
     for i, pts in enumerate(L.V33_POLYS):
         tree.append(zone(b.full['3V3D'], 'In2.Cu', pts, 2 + i, f'3V3D L3 {i}', 0.2))
-    x0, y0, x1, y1 = L.CPL_POUR_KEEPOUT
-    tree.append(keepout(['F.Cu'], [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 'no pour beside the coupled lines'))
+    if standalone:
+        for name, poly in L.BRANCH_VOIDS:
+            tree.append(keepout(['In1.Cu'], poly, name))
+    else:
+        x0, y0, x1, y1 = L.CPL_POUR_KEEPOUT
+        tree.append(keepout(['F.Cu'], [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 'no pour beside the coupled lines'))
     x0, y0, x1, y1 = L.HF_VOID
     tree.append(keepout(['In1.Cu'], [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 'L2 void under the HF through line'))
     for ref, nums, inner in L.CUTOUTS:
@@ -221,7 +226,7 @@ def write_board(b):
                                     f'cut-out under {ref}.{p.num}'))
     text = G.dump(tree) + '\n'
     m = re.search(r'\(setup\b', text)
-    path = M.PRJ / 'rig-iq-rev07.kicad_pcb'
+    path = M.PRJ / (M.NAME + '.kicad_pcb')
     path.write_text(text[:m.end()] + '\n' + STACKUP.STACKUP_4L + text[m.end():])
     STACKUP.check_finish(path)
 
@@ -233,10 +238,10 @@ NETCLASS = {  # name: (track, clearance, diff width, diff gap)
 }
 
 
-def write_project(b, hv, rf, power):
+def write_project(b, hv, rf, power, *, standalone=False):
     members = {'Default': (), 'HV': sorted(hv), 'RF': sorted(rf - hv), 'PWR': sorted(power),
                'USB': ('USB_DP', 'USB_DM', 'USB_DP_MCU', 'USB_DM_MCU')}
-    path = M.PRJ / 'rig-iq-rev07.kicad_pro'
+    path = M.PRJ / (M.NAME + '.kicad_pro')
     pro = json.loads(path.read_text())
     classes, patterns = [], []
     for prio, (name, (tw, clr, dw, dg)) in enumerate(NETCLASS.items()):
@@ -255,6 +260,9 @@ def write_project(b, hv, rf, power):
                   'min_through_hole_diameter': 0.2, 'min_via_annular_width': 0.12, 'min_hole_to_hole': 0.25,
                   'min_hole_clearance': 0.25, 'min_copper_edge_clearance': 0.3})
     path.write_text(json.dumps(pro, indent=2) + '\n')
+
+    if standalone:  # Uses its own checked-in HF rule file.
+        return
 
     def names(side, nets):
         return ' || '.join("%s.NetName == '%s'" % (side, b.full[x]) for x in sorted(nets))

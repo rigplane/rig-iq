@@ -1,8 +1,11 @@
 # Rig IQ firmware (CH32X035)
 
+**Switch HF RC1-E** has a [separate bench image and protocol](RC1C.md).
+The targets and commands below apply to rev 0.6 only.
+
 Target: WCH CH32X035F7P6 (schematic rev 0.6). The hardware-independent
 control logic (`src/rigiq_logic.c`) is host-tested; `src/main.c` and
-`src/hal.{c,h}` run it on the MCU (bring-up firmware, no USB yet).
+`src/hal.{c,h}` run it on the MCU (development firmware with USB CDC).
 
 ## Safety model
 
@@ -11,7 +14,9 @@ hardware: the comparator output (CMP_N, low on TX) pulls both PE42540
 control lines low through a BAT54C, overriding the MCU's 100 kΩ drive.
 V1 = V2 = 0 selects RF1, which is terminated in 50 Ω: the SDR is isolated.
 A blank, crashed, resetting or USB-bootloader MCU leaves its pins high-Z
-and the 100 kΩ pull-downs keep the switch isolated.
+and the 100 kΩ pull-downs request isolation while the switch supply is valid.
+This firmware targets rev 0.6. It does not drive a fail-safe relay or qualify
+RF leakage during power loss. See the [protection review](../docs/reviews/2027-01-01-switch-hf-rc1-protection.md).
 
 ## Pin map (U30, TSSOP-20)
 
@@ -102,9 +107,19 @@ plain `\n`, so `screen` shows it as a staircase; use `picocom --imap lfcrlf
 | `GET`        | one status line | read the state now |
 | `TX 1`       | `OK TX 1` | software TX on (see expiry below) |
 | `TX 0`       | `OK TX 0` | software TX off |
+| RX TAP / RX RXANT | OK RX TAP / OK RX RXANT | set the requested receive source in RAM |
+| RX | OK RX TAP / OK RX RXANT | report requested source, including during isolation |
 | `HANG <ms>`  | `OK HANG <ms>` | hang time after TX, 10..2000 ms, RAM only (lost at reset) |
 | `HANG`       | `OK HANG <ms>` | report the current hang time |
 | anything else | `ERR unknown` | also `ERR arg` (missing/extra/malformed argument), `ERR range` (HANG outside 10..2000), `ERR long` |
+
+Since 0.3.0-dev, RX selects either the coupler tap (TAP) or the separate
+receive antenna (RXANT). JP2 sets the initial request at each reset. A change
+of source first selects NONE and restarts the quiet timer. Repeating the same
+request leaves that timer alone. Only the final request in each control pass
+takes effect. Acknowledgement describes the request. Read GET for the current
+software selection. Neither reply measures the RF path. TX and hardware
+protection keep priority. Older firmware replies ERR unknown to RX.
 
 The default hang time comes from the CW jumper (30 ms closed, 200 ms open) and
 is restored at every reset.

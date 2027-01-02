@@ -110,7 +110,7 @@ class Grids:
 def _kernel():
     """compile pcb07_astar.c next to the other outputs when it is missing or stale, and load it"""
     src = pathlib.Path(__file__).with_name('pcb07_astar.c')
-    out = src.parent.parent / 'rig-iq-rev07' / 'output' / 'pcb07_astar.so'
+    out = M.PRJ / 'output' / 'pcb07_astar.so'
     if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
         out.parent.mkdir(exist_ok=True)
         subprocess.run(['cc', '-O3', '-shared', '-fPIC', '-o', str(out), str(src), '-lm'], check=True)
