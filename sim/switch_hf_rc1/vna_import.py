@@ -2,7 +2,7 @@
 """Convert three matched NanoVNA Touchstone v1 sweeps to tandem_pair.py CSV.
 
 Only the standard library is needed. No device access or qualification.
-See notes.md for port connections and the additive error bound.
+See VNA.md for port connections and the additive error bound.
 """
 import argparse
 import csv

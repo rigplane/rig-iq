@@ -1,5 +1,7 @@
 # Recheck the assembled rev 0.6 control with a NanoVNA
 
+The [USB bench tool](../../tools/nanovna/README.md) captures the active frequency grid on compatible text-console firmware. Check the physical reference planes before every run.
+
 Use a powered board at VNA small-signal level only. Disconnect the transmitter, real antenna and receiver physically. Do not desolder the windings. The SDR jack is a measurement port. Record the board ID, firmware, limiter population, USB supply, coupler orientation, cables, calibration and ambient temperature. The [rev 0.6 log](../../docs/bringup-rev06.md) separates the original run from the later 1N5711 modification at J4. Each board configuration needs its own record.
 
 ## Capture three sweeps
