@@ -12,6 +12,8 @@ Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact refere
 
 [EST] Carry the K1001 normally closed SDR shunt and its driver into RC1. Add independent supply supervision. The [panel and fixture study](../../mechanical/switch_hf_rc1/PANEL.md) distinguishes the routed rev 0.7 relay from the compact relay reserve and compares RF3 networks on a detachable test board. Preserve the main board as the control. [EST] Limit the complete panel to 100 × 100 mm including rails and routing. Select the 80 × 100 mm combined envelope or separate the fixture if needed.
 
+[EST] The [optional preamp bypass study](../../mechanical/switch_hf_rc1/RELAY.md) evaluates a separate DPDT relay for gain selection, independent of K1001. Physical RF qualification remains open.
+
 ## Factory-built magnetic pair · interface A
 
 Supply two complete, individually marked through-hole assemblies as one traceable pair. Each includes its core stack, magnet wire, formed RG-316 coaxial turn, insulated shield pigtail and solderable ends. Ship on a pin gauge or protective carrier. Installation consists of inserting, securing, soldering and inspecting the part. Winding, coax preparation, correcting polarity and forming leads at board assembly are excluded.
