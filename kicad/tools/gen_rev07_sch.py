@@ -566,6 +566,11 @@ def emit():
         '(fp_lib_table\n  (version 7)\n'
         '  (lib (name "rig-iq")(type "KiCad")(uri "${KIPRJMOD}/footprints/rig-iq.pretty")(options "")(descr "rig-iq footprints"))\n)\n')
 
+    emit_sheets()
+
+
+def emit_sheets():
+    """Write only the sheet hierarchy and project, using prepared libraries."""
     lib_ids = {p.lib for s in D.SHEETS for _, parts in s.groups for p in parts}
     lib_ids |= set(POWER.values()) | {'power:PWR_FLAG'}
     syms = {i: flat_symbol(i) for i in lib_ids}

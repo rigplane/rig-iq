@@ -2,7 +2,7 @@
 
 **Working design. No fabrication release.** The compact standalone switch accepts an external SDR. USB-C supplies power, control and telemetry. I/Q follows the receiver's own interface. This study has no dependency on an integrated receiver. Preserve the unswitched ANT–RADIO path, directional sample, independent RX ANT, hardware TX priority and isolation on loss of power. The intended range is 1.8–54 MHz [EST, design target].
 
-Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact reference. The [rev 0.7 design](../../kicad/tools/rev07_design.py) contributes circuit candidates. Neither board is the RC1 production layout. No RC1 ERC, DRC or power rating is claimed.
+Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact reference. The [rev 0.7 design](../../kicad/tools/rev07_design.py) contributes circuit candidates. The [separate routed HF prototype](../../kicad/switch-hf-rc1/README.md) now includes the schematic, board, assembly maps and verification results. No power rating is claimed.
 
 ## RF switch reference
 
@@ -12,11 +12,11 @@ Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact refere
 
 [EST] Carry the K1001 normally closed SDR shunt and its driver into RC1. Add independent supply supervision. The [panel and fixture study](../../mechanical/switch_hf_rc1/PANEL.md) distinguishes the routed rev 0.7 relay from the compact relay reserve and compares RF3 networks on a detachable test board. Preserve the main board as the control. [EST] Limit the complete panel to 100 × 100 mm including rails and routing. Select the 80 × 100 mm combined envelope or separate the fixture if needed.
 
-[EST] The [optional preamp bypass study](../../mechanical/switch_hf_rc1/RELAY.md) evaluates a separate DPDT relay for gain selection, independent of K1001. Physical RF qualification remains open.
+[EST] The [preamp bypass study](../../mechanical/switch_hf_rc1/RELAY.md) led to K901 for gain selection, independent of K1001. Use the [routed positions](../../kicad/switch-hf-rc1/layout.svg) for the current mechanical trial. Physical RF qualification remains open.
 
 ## Factory-built magnetic pair · interface A
 
-Supply two complete, individually marked through-hole assemblies as one traceable pair. Each includes its core stack, magnet wire, formed RG-316 coaxial turn, insulated shield pigtail and solderable ends. Ship on a pin gauge or protective carrier. Installation consists of inserting, securing, soldering and inspecting the part. Winding, coax preparation, correcting polarity and forming leads at board assembly are excluded.
+Supply two complete, individually marked through-hole assemblies as one traceable pair. Each includes its core stack, magnet wire, formed RG-316 coaxial turn, insulated shield pigtail and solderable ends. Fit each assembly to a permanent insulating pin carrier and verify the finished pin gauge. A shipping jig alone cannot locate the windings in service. Installation consists of inserting, securing, soldering and inspecting the part. Winding, coax preparation, correcting polarity and forming leads at board assembly are excluded.
 
 ![Component-side guide to both footprints](../img/switch-hf-magnetics.svg)
 
@@ -44,11 +44,11 @@ Supply two complete, individually marked through-hole assemblies as one traceabl
 | Check | Evidence now | Required next result |
 |---|---|---|
 | Coupler | [Model, uncertainty-aware CSV screens and tests](../../sim/switch_hf_rc1/README.md) | Validate the fixture, compare both assemblies and select one pattern. Qualify a reference before lot acceptance. Measure FWD independently. |
-| Mechanical | [Trial base and clearance checks](../../mechanical/switch_hf_rc1/README.md) | Confirm fit with actual lead forms, retention and connector loads. Redesign the enclosure as needed for assembly, isolation and heat. |
+| Mechanical | [Trial base and clearance checks](../../mechanical/switch_hf_rc1/README.md) | Check the [updated trial](../../kicad/switch-hf-rc1/case_fit.py) with actual lead forms, retention and connector loads. Redesign the enclosure as needed for assembly, isolation and heat. |
 | Protection | [Independent circuit review](../reviews/2027-01-01-switch-hf-rc1-protection.md) | Resolve partial supply loss, RF onset, below-trip exposure, SEND interface, passive limiting and return paths. Establish limits for each supported receiver. |
-| USB | [Development firmware on the rev 0.6 pin map](../../firmware/README.md) | Verify source switching, reset and TX override on hardware. Add rail and relay integration to the final schematic and pin map. Obtain a production USB identifier. |
+| USB | [Development firmware on the rev 0.6 pin map](../../firmware/README.md) | Verify source switching, reset and TX override on hardware. Implement the new arm, gain and bias requests and recalibrate the ADC. Obtain a production USB identifier. |
 | Receiver performance | [Older measurements](../bringup-rev06.md) | Compare weak signals in equal bandwidth and strong adjacent signals with the intended passive receive path. Make the gain decision from those results. |
-| Layout | Compact outline only | Verify controlled impedance against the chosen stack-up, routing, thermal limits and all connector keepouts. Require netlist, ERC, DRC, assembly and independent RF review before generating manufacturing files. |
+| Layout | [SIM] [Routed board and electrical checks](../../kicad/switch-hf-rc1/README.md) | Verify controlled impedance against the chosen stack-up, routing, thermal limits and all connector keepouts. Require netlist, ERC, DRC, assembly and independent RF review before generating manufacturing files. |
 
 [EST] The 100 W target needs a declared mode, duty cycle, load mismatch and ambient range. Measure RF peaks, energy and sustained leakage with a protected instrument chain and dummy loads. Test loss of each supply, abrupt RF, reset, warm restart and both receive selections. A USB status report cannot qualify hardware isolation. Keep receivers disconnected during development fault tests.
 

@@ -300,7 +300,7 @@ def place(b):
         ob.add(TP.box(x, y, text, size, angle), GAP_TEXT)
     marks = pin1_marks(b, ob)
     wanted = {r: c for r, c in b.comps.items() if klass(r)}
-    extents = {r: extent(r, c) for r, c in b.comps.items() if not re.fullmatch(r'(H|FID|TH|TL|TP)\d+', r)}
+    extents = {r: extent(r, c) for r, c in b.comps.items() if not re.fullmatch(r'(H|FID|TH|TL|TP)\d+', r) or klass(r)}
     out, placed = {}, []
     for name, _ in CLASSES:
         refs = sorted((r for r in wanted if klass(r) == name), key=lambda r: int(re.sub(r'\D', '', r)))
