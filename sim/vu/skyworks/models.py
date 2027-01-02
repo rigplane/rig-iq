@@ -47,9 +47,11 @@ def model_card(name, tag=None, temp_scale=1.0):
 
 def run_ngspice(net, tag, timeout=600):
     p = os.path.join(WORK, tag + ".cir"); lg = os.path.join(WORK, tag + ".log")
-    open(p, "w").write(net)
-    subprocess.run(["ngspice", "-b", "-o", lg, p], capture_output=True, timeout=timeout)
-    return open(lg, errors="ignore").read()
+    with open(p, "w") as circuit:
+        circuit.write(net)
+    subprocess.run(["ngspice", "-b", "-o", lg, p], capture_output=True, timeout=timeout, check=True)
+    with open(lg, errors="ignore") as log:
+        return log.read()
 
 
 def read_wrdata(path):

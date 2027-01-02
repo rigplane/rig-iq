@@ -4,6 +4,10 @@
 
 Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact reference. The [rev 0.7 design](../../kicad/tools/rev07_design.py) contributes circuit candidates. Neither board is the RC1 production layout. No RC1 ERC, DRC or power rating is claimed.
 
+## RF switch reference
+
+[EST] Retain the [U801 PE42540G-Z reference](../../kicad/rig-iq-rev07/output/bom-HF.csv) for the initial hardware comparison. Keep the terminated isolation state, hardware TX priority and supply-loss protection in scope. The [corrected clamp study](../../sim/vu/skyworks/RESULTS.md) and [protection review](../reviews/2027-01-01-switch-hf-rc1-protection.md) leave the final RF3 clamp population and powered and unpowered qualification open.
+
 ## Factory-built magnetic pair · interface A
 
 Supply two complete, individually marked through-hole assemblies as one traceable pair. Each includes its core stack, magnet wire, formed RG-316 coaxial turn, insulated shield pigtail and solderable ends. Ship on a pin gauge or protective carrier. Installation consists of inserting, securing, soldering and inspecting the part. Winding, coax preparation, correcting polarity and forming leads at board assembly are excluded.
