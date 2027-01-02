@@ -25,14 +25,18 @@
 
 ## Panel selection
 
+**[EST] Maximum overall envelope 100 × 100 mm, including rails, tabs and routing.** Only the 80 × 100 mm combined panel qualifies. The main board receives the K1001 shunt and independent supply supervision before layout sign-off. Do not shrink isolation clearances or remove protection to make the outline fit.
+
+[EST] Compare two builds using the same main design. The combined panel carries the detachable 80 × 26 mm fixture. The alternative uses the 80 × 56 mm main board alone with rails and slots (80 × 72 mm overall) and a separate bare 80 × 26 mm or 80 × 42 mm fixture assembled locally. Require the same dielectric stack and copper geometry for RF comparisons. Verify actual panel dimensions after any fabricator-added handling features. Reject oversized outlines in either direction.
+
 [EST] Use top and bottom rails, keeping the SMA sides clear. The original side-rail sketch placed trim zones close to R1 and J4 on the compact reference. All options below use the same stack-up within a panel. The longer coupon allows extra space for connectors and probe access without changing the main outline.
 
 | [EST] Main, mm | Fixture, mm | Overall, mm | Clear depth between launch reserves, mm | Use |
 |---|---|---|---|---|
 | 80 × 56 | 80 × 26 | 80 × 100 | 14 | Compact target after relay and supervisor layout |
-| 80 × 56 | 80 × 42 | 80 × 116 | 30 | Compact fallback for larger launches |
-| 100 × 100 | 100 × 26 | 100 × 144 | 14 | Existing rev 0.7 outline with relay |
-| 100 × 100 | 100 × 42 | 100 × 160 | 30 | Existing outline with extra fixture room |
+| 80 × 56 | 80 × 42 | 80 × 116 | 30 | Excluded, fixture can be fabricated separately |
+| 100 × 100 | 100 × 26 | 100 × 144 | 14 | Excluded, rev 0.7 relay reference only |
+| 100 × 100 | 100 × 42 | 100 × 160 | 30 | Excluded, rev 0.7 reference only |
 
 [EST] Dimensions in mm, top left origin, x right and y down. Height equals the main and fixture heights plus two 6 mm rails and three 2 mm routed gaps. Keep the fixture intact. No perforations, V-cuts or routed seams between lanes. The board shop must confirm the two-design classification, rigidity, conveyor orientation and depanelization method. Check [published routing limits](https://jlcpcb.com/capabilities/pcb-capabilities) and [rail guidance](https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order) [PUB].
 

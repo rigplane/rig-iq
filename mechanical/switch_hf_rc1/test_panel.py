@@ -77,6 +77,18 @@ class TestPanel(unittest.TestCase):
                     self.assertAlmostEqual(min(y, height-y), 3.85)
                     self.assertGreater(min(x, width-x), 6)
 
+    def test_panel_limit_includes_rails_and_routing(self):
+        import panel
+        self.assertTrue(panel.fits_limit(100, 100))
+        self.assertFalse(panel.fits_limit(100.01, 80))
+        self.assertFalse(panel.fits_limit(80, 100.01))
+        choices = [panel.Panel(src, depth) for src in (fit.PCB, fit.DONOR)
+                   for depth in (panel.SHORT, panel.LONG)]
+        self.assertEqual([p for p in choices if p.within_limit], [panel.Panel(fit.PCB)])
+        self.assertEqual(panel.Panel(fit.PCB).separate_main, (80, 72))
+        self.assertTrue(panel.fits_limit(*panel.Panel(fit.PCB).separate_main))
+        self.assertFalse(panel.fits_limit(*panel.Panel(fit.DONOR).separate_main))
+
     def test_drawing_matches_source(self):
         import panel
         expected = panel.drawing()

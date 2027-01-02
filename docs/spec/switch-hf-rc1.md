@@ -10,7 +10,7 @@ Use the [rev 0.6 board](../../kicad/rig-iq/rig-iq.kicad_pcb) as a compact refere
 
 [EST] Compare the [two-stage HF limiter fixture](../../sim/switch_hf_rc1/limiter/LIMITER.md) with the original BAT15 control. Keep RF3, RXANT and receiver-jack protection decisions separate. Validate RX loss and intermodulation before changing the RF3 population.
 
-[EST] Carry the K1001 normally closed SDR shunt and its driver into RC1. Add independent supply supervision. The [panel and fixture study](../../mechanical/switch_hf_rc1/PANEL.md) distinguishes the routed rev 0.7 relay from the compact relay reserve and compares RF3 networks on a detachable test board. Preserve the main board as the control.
+[EST] Carry the K1001 normally closed SDR shunt and its driver into RC1. Add independent supply supervision. The [panel and fixture study](../../mechanical/switch_hf_rc1/PANEL.md) distinguishes the routed rev 0.7 relay from the compact relay reserve and compares RF3 networks on a detachable test board. Preserve the main board as the control. [EST] Limit the complete panel to 100 × 100 mm including rails and routing. Select the 80 × 100 mm combined envelope or separate the fixture if needed.
 
 ## Factory-built magnetic pair · interface A
 

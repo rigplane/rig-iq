@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 218" width="1308" height="1308">
 <title>rig-iq HF switch and a detachable four-path RF fixture</title>
-<desc>Two panel options at equal scale. The larger board includes a routed relay. The smaller uses a proposed relay position on an earlier outline.</desc>
+<desc>The larger panel exceeds the 100 mm limit. Its board includes a routed relay. The smaller uses a proposed relay position on an earlier outline.</desc>
 <rect x="0" y="0" width="218" height="218" fill="#f6f8fa"/>
 <text x="10" y="10" fill="#102e40" font-size="5.7" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">rig-iq   /   HF switch + RF3 test fixture</text>
 <text x="208" y="9.5" fill="#426175" font-size="2.7" font-weight="700" text-anchor="end" font-family="Arial, sans-serif">ENVELOPE STUDY   /   [EST]   /   mm</text>
@@ -66,7 +66,7 @@
 <text x="28" y="69" fill="#ffffff" font-size="4.6" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">80 × 56</text>
 <text x="28" y="75" fill="#d4e4ee" font-size="3" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Rev 0.6 outline</text>
 </g>
-<text x="108" y="25" fill="#102e40" font-size="3.9" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">Rev 0.7 reference    /    100 × 144</text>
+<text x="108" y="25" fill="#9c4212" font-size="3.9" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">Over limit · reference only    /    100 × 144</text>
 <g transform="translate(108 29)">
 <rect x="0" y="0" width="100" height="6" fill="#c0cdd8"/>
 <circle cx="4" cy="3" r="1" fill="#ffffff"/>
@@ -136,10 +136,10 @@
 </g>
 <text x="10" y="138" fill="#102e40" font-size="3.5" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">K*   /   Relay space only</text>
 <text x="10" y="143" fill="#426175" font-size="2.8" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Move K1001 and its driver to the compact board.</text>
-<text x="10" y="151" fill="#102e40" font-size="3.5" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">K   /   Existing relay footprint</text>
-<text x="10" y="156" fill="#426175" font-size="2.8" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Verify supply faults before connecting a receiver.</text>
-<text x="10" y="164" fill="#102e40" font-size="3.5" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">Panel geometry</text>
-<text x="10" y="169" fill="#426175" font-size="2.8" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Rail 6 mm   ·   slot 2 mm   ·   tab 4 mm   ·   fixture 26 mm</text>
+<text x="10" y="151" fill="#102e40" font-size="3.5" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">K   /   Existing relay · reference only</text>
+<text x="10" y="156" fill="#426175" font-size="2.8" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">The larger panel exceeds the 100 × 100 mm limit.</text>
+<text x="10" y="164" fill="#102e40" font-size="3.5" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">Main board alone   /   80 × 72 mm with rails</text>
+<text x="10" y="169" fill="#426175" font-size="2.8" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Separate fixture option   /   80 × 26 mm or 80 × 42 mm</text>
 <rect x="10" y="179" width="198" height="0.3" fill="#b9ccd3"/>
 <text x="10" y="186" fill="#087669" font-size="3.1" font-weight="700" text-anchor="start" font-family="Arial, sans-serif">A   /   Through</text>
 <text x="10" y="192" fill="#426175" font-size="2.7" font-weight="400" text-anchor="start" font-family="Arial, sans-serif">Low-level reference</text>

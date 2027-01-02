@@ -14,6 +14,11 @@ LAUNCH = (4, 6)
 # Reserve an extra router radius along each end of a tab, 1 mm onto the PCB.
 CUT = (TAB + SLOT, 2)
 SHORT, LONG = 26, 42
+MAX_SIDE = 100  # mm, complete panel including handling features
+
+
+def fits_limit(width, height):
+    return 0 < width <= MAX_SIDE and 0 < height <= MAX_SIDE
 
 
 @lru_cache(maxsize=2)
@@ -34,6 +39,16 @@ class Panel:
     @property
     def height(self):
         return self.size[1] + self.coupon + 2*RAIL + 3*SLOT
+
+    @property
+    def within_limit(self):
+        return fits_limit(self.size[0], self.height)
+
+    @property
+    def separate_main(self):
+        """Main PCB alone with the same rails and a slot at each end."""
+        width, height = self.size
+        return width, height + 2*(RAIL + SLOT)
 
     @property
     def lanes(self):
@@ -64,10 +79,10 @@ class Panel:
 
 
 def drawing():
-    """Same scale for both candidates. Components shown are selected envelopes."""
+    """Same scale for the target and excluded comparison. Components shown are selected envelopes."""
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 218" width="1308" height="1308">',
            '<title>rig-iq HF switch and a detachable four-path RF fixture</title>',
-           '<desc>Two panel options at equal scale. The larger board includes a routed relay. '
+           '<desc>The larger panel exceeds the 100 mm limit. Its board includes a routed relay. '
            'The smaller uses a proposed relay position on an earlier outline.</desc>']
     dark, sub, teal = '#102e40', '#426175', '#087669'
     pale, rail, brass = '#d6eee7', '#c0cdd8', '#ad691c'
@@ -91,8 +106,8 @@ def drawing():
         compact = path == fit.PCB
         p = Panel(path)
         w, h = p.size
-        title = 'RC1 target' if compact else 'Rev 0.7 reference'
-        label(left, 25, f'{title}    /    {w:g} × {p.height:g}', 3.9, dark, True)
+        title = 'RC1 target' if p.within_limit else 'Over limit · reference only'
+        label(left, 25, f'{title}    /    {w:g} × {p.height:g}', 3.9, dark if p.within_limit else '#9c4212', True)
         svg.append(f'<g transform="translate({left} 29)">')
         for y in (0, p.height-RAIL):
             rect(0, y, w, RAIL, rail)
@@ -138,10 +153,10 @@ def drawing():
         svg.append('</g>')
     label(10, 138, 'K*   /   Relay space only', 3.5, dark, True)
     label(10, 143, 'Move K1001 and its driver to the compact board.', 2.8, sub)
-    label(10, 151, 'K   /   Existing relay footprint', 3.5, dark, True)
-    label(10, 156, 'Verify supply faults before connecting a receiver.', 2.8, sub)
-    label(10, 164, 'Panel geometry', 3.5, dark, True)
-    label(10, 169, 'Rail 6 mm   ·   slot 2 mm   ·   tab 4 mm   ·   fixture 26 mm', 2.8, sub)
+    label(10, 151, 'K   /   Existing relay · reference only', 3.5, dark, True)
+    label(10, 156, 'The larger panel exceeds the 100 × 100 mm limit.', 2.8, sub)
+    label(10, 164, 'Main board alone   /   80 × 72 mm with rails', 3.5, dark, True)
+    label(10, 169, 'Separate fixture option   /   80 × 26 mm or 80 × 42 mm', 2.8, sub)
     rect(10, 179, 198, .3, '#b9ccd3')
     for x, first, second in ((10, 'A   /   Through', 'Low-level reference'),
                              (60, 'B   /   Control', '4 × BAT15 + link'),
@@ -160,7 +175,8 @@ if __name__ == '__main__':
         for depth in (SHORT, LONG):
             panel = Panel(src, depth)
             (distance, part, at), margin = panel.clearance()
-            print(f'{src.stem} {panel.size[0]:g} x {panel.height:g} mm '
+            status = "IN LIMIT" if panel.within_limit else "EXCLUDED"
+            print(f'{status} {src.stem} {panel.size[0]:g} x {panel.height:g} mm '
                   f'nearest {part} at tab x={at:g}, gap {distance:.2f} mm, '
                   f'fixture gap {margin:.2f} mm, central depth {depth-2*LAUNCH[1]} mm')
     (HERE / 'panel.svg').write_text(drawing(), encoding='utf-8')
